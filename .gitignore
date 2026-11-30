@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+.env
+output/
+temp/
+*.pyc
+*.mp4
+*.wav
+*.mp3
+*.aac
+comic_projects/*/
+!comic_projects/README.md
+
