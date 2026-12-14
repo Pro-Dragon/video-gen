@@ -1,0 +1,126 @@
+{
+  "traversal_beats": [
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_001.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        1528
+      ],
+      "motion": "hpan",
+      "dur": 4.5,
+      "name": "Hook: Doctor Doom stands tall as Thanos leaps into the air shoutin"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_001.jpg",
+      "roi": [
+        0,
+        1528,
+        1988,
+        3056
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.0,
+      "name": "Context: The surrounding destruction of Battleworld's walls as the tw"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_001.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        3056
+      ],
+      "motion": "push_in",
+      "dur": 5.0,
+      "name": "Escalation: Zooming in on the face-off between God Emperor Doom and the "
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_002.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        1033
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.0,
+      "name": "Confrontation: Doctor Doom coolly addresses Thanos, offering him a chance t"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_002.jpg",
+      "roi": [
+        0,
+        962,
+        1988,
+        3056
+      ],
+      "motion": "hpan",
+      "dur": 5.5,
+      "name": "Escalation: Thanos sizing up his opponent, hiding his true intentions be"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_002.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        3056
+      ],
+      "motion": "pull_back",
+      "dur": 5.0,
+      "name": "Turning_Point: Pulling back to reveal the grim atmosphere of their standoff"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_003.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        1033
+      ],
+      "motion": "hpan",
+      "dur": 5.5,
+      "name": "Climax: Doctor Doom instantly drives his armored fist straight throu"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_003.jpg",
+      "roi": [
+        0,
+        961,
+        1988,
+        3056
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.5,
+      "name": "Climax: The horrific aftermath of the punch as Doom whispers his ico"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_003.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        3056
+      ],
+      "motion": "vpan",
+      "dur": 6.0,
+      "name": "Conclusion: Doom surrounded by green mystical mist holding his fallen fo"
+    },
+    {
+      "source": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_001.jpg",
+      "roi": [
+        0,
+        0,
+        1988,
+        3056
+      ],
+      "motion": "pull_back",
+      "dur": 6.0,
+      "name": "Conclusion: Final cinematic pull-back emphasizing the sheer terror of ch"
+    }
+  ],
+  "script": "So check this out. During Secret Wars, Doctor Doom is the literal God Emperor of Battleworld, but the Mad Titan refuses to bend the knee. Thanos leaps through the air shouting enough, setting up an explosive confrontation amid the destruction of Battleworld's walls. As these two cosmic egos collide, Doom coolly offers Thanos a chance to rule the waste if he dares. Thanos sizes up his opponent, hiding his true intentions behind a confident, dangerous smirk and claiming Doom is just a weak god and a pretender. But Doom remains unfazed by the arrogance, asking if Thanos brought an Infinity Gauntlet. Thanos smirks, saying he does not, yet remains Thanos. Doom doesn't hesitate. In a shocking, brutal display of absolute godhood, Doctor Doom drives his armored fist straight through Thanos's chest, ripping out his entire skeleton and spine. Standing in green mystical mist with his fallen foe, Doom delivers the ice-cold whisper, that appears untrue, cementing his supreme rule. Make sure you follow for more insane comic stories.",
+  "story_summary": "During Secret Wars #8, Thanos confronts God Emperor Doom on Battleworld, mocking his godhood and demanding his throne. Unfazed by the Mad Titan's arrogance, Doctor Doom brutally ends the debate with a single punch straight through Thanos's chest, proving that absolute power on Battleworld belongs to Doom alone."
+}

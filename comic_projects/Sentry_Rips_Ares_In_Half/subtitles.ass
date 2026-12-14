@@ -1,0 +1,75 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial Black,62,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,2,0,1,5,2,2,40,40,640,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.08,0:00:00.43,Default,,0,0,0,,So during the
+Dialogue: 0,0:00:00.44,0:00:01.36,Default,,0,0,0,,chaos of Marvel’s
+Dialogue: 0,0:00:01.36,0:00:02.38,Default,,0,0,0,,Siege on Asgard
+Dialogue: 0,0:00:02.79,0:00:03.25,Default,,0,0,0,,Ares the God
+Dialogue: 0,0:00:03.25,0:00:04.02,Default,,0,0,0,,of War makes
+Dialogue: 0,0:00:04.02,0:00:04.79,Default,,0,0,0,,a fatal mistake
+Dialogue: 0,0:00:04.93,0:00:05.64,Default,,0,0,0,,by stepping to
+Dialogue: 0,0:00:05.64,0:00:06.62,Default,,0,0,0,,the Sentry Check
+Dialogue: 0,0:00:06.62,0:00:07.43,Default,,0,0,0,,this out Right
+Dialogue: 0,0:00:07.43,0:00:07.89,Default,,0,0,0,,off the bat
+Dialogue: 0,0:00:08.19,0:00:08.92,Default,,0,0,0,,Sentry drops a
+Dialogue: 0,0:00:09.02,0:00:10.62,Default,,0,0,0,,brutal blood-splattering punch
+Dialogue: 0,0:00:10.75,0:00:11.73,Default,,0,0,0,,that instantly sends
+Dialogue: 0,0:00:11.74,0:00:12.71,Default,,0,0,0,,Ares crashing through
+Dialogue: 0,0:00:12.71,0:00:13.44,Default,,0,0,0,,a tiled roof
+Dialogue: 0,0:00:13.75,0:00:14.04,Default,,0,0,0,,As most of
+Dialogue: 0,0:00:14.04,0:00:14.39,Default,,0,0,0,,you know this
+Dialogue: 0,0:00:14.39,0:00:15.69,Default,,0,0,0,,entire battlefield is
+Dialogue: 0,0:00:15.70,0:00:16.94,Default,,0,0,0,,already completely ruined
+Dialogue: 0,0:00:17.25,0:00:17.78,Default,,0,0,0,,but these two
+Dialogue: 0,0:00:17.79,0:00:18.65,Default,,0,0,0,,powerhouses take it
+Dialogue: 0,0:00:18.65,0:00:19.21,Default,,0,0,0,,to a whole
+Dialogue: 0,0:00:19.21,0:00:20.39,Default,,0,0,0,,new level Ares
+Dialogue: 0,0:00:20.40,0:00:21.56,Default,,0,0,0,,actually confronts Sentry
+Dialogue: 0,0:00:21.86,0:00:22.57,Default,,0,0,0,,expecting a fair
+Dialogue: 0,0:00:22.57,0:00:23.48,Default,,0,0,0,,fight and calling
+Dialogue: 0,0:00:23.48,0:00:24.61,Default,,0,0,0,,them friends only
+Dialogue: 0,0:00:24.62,0:00:25.28,Default,,0,0,0,,for Sentry to
+Dialogue: 0,0:00:25.28,0:00:25.86,Default,,0,0,0,,coldly drop the
+Dialogue: 0,0:00:25.87,0:00:27.00,Default,,0,0,0,,line My mistake
+Dialogue: 0,0:00:27.32,0:00:27.93,Default,,0,0,0,,Right after that
+Dialogue: 0,0:00:27.93,0:00:28.81,Default,,0,0,0,,tense quiet before
+Dialogue: 0,0:00:28.81,0:00:29.77,Default,,0,0,0,,the storm Sentry
+Dialogue: 0,0:00:29.77,0:00:30.53,Default,,0,0,0,,lunges forward at
+Dialogue: 0,0:00:30.54,0:00:31.82,Default,,0,0,0,,insane speeds in
+Dialogue: 0,0:00:31.82,0:00:32.42,Default,,0,0,0,,a flash of
+Dialogue: 0,0:00:32.42,0:00:33.68,Default,,0,0,0,,pure aggression Ares
+Dialogue: 0,0:00:33.68,0:00:34.20,Default,,0,0,0,,leaps into the
+Dialogue: 0,0:00:34.21,0:00:34.59,Default,,0,0,0,,air with a
+Dialogue: 0,0:00:34.59,0:00:35.72,Default,,0,0,0,,massive battle cry
+Dialogue: 0,0:00:36.03,0:00:36.69,Default,,0,0,0,,and they instantly
+Dialogue: 0,0:00:36.70,0:00:38.09,Default,,0,0,0,,collide mid-flight A
+Dialogue: 0,0:00:38.09,0:00:39.63,Default,,0,0,0,,massive explosion obliterates
+Dialogue: 0,0:00:39.71,0:00:40.65,Default,,0,0,0,,a fortress wall
+Dialogue: 0,0:00:40.82,0:00:41.52,Default,,0,0,0,,with a blinding
+Dialogue: 0,0:00:41.59,0:00:42.37,Default,,0,0,0,,beam of energy
+Dialogue: 0,0:00:42.70,0:00:43.71,Default,,0,0,0,,sending stone structures
+Dialogue: 0,0:00:43.72,0:00:44.77,Default,,0,0,0,,crumbling into thick
+Dialogue: 0,0:00:44.77,0:00:45.81,Default,,0,0,0,,clouds of dust
+Dialogue: 0,0:00:46.02,0:00:47.38,Default,,0,0,0,,and violence Following
+Dialogue: 0,0:00:47.38,0:00:48.60,Default,,0,0,0,,that catastrophic crash
+Dialogue: 0,0:00:48.64,0:00:49.48,Default,,0,0,0,,rocking the entire
+Dialogue: 0,0:00:49.49,0:00:50.97,Default,,0,0,0,,battlefield Sentry grabs
+Dialogue: 0,0:00:50.97,0:00:51.35,Default,,0,0,0,,Ares by the
+Dialogue: 0,0:00:51.36,0:00:52.58,Default,,0,0,0,,throat and literally
+Dialogue: 0,0:00:52.58,0:00:53.13,Default,,0,0,0,,rips the God
+Dialogue: 0,0:00:53.13,0:00:54.27,Default,,0,0,0,,of War completely
+Dialogue: 0,0:00:54.28,0:00:55.26,Default,,0,0,0,,in half Both
+Dialogue: 0,0:00:55.27,0:00:56.25,Default,,0,0,0,,heroes and villains
+Dialogue: 0,0:00:56.25,0:00:57.21,Default,,0,0,0,,watch in sheer
+Dialogue: 0,0:00:57.41,0:00:58.76,Default,,0,0,0,,unadulterated shock Make
+Dialogue: 0,0:00:58.76,0:00:59.21,Default,,0,0,0,,sure you follow
+Dialogue: 0,0:00:59.22,0:00:59.58,Default,,0,0,0,,for more

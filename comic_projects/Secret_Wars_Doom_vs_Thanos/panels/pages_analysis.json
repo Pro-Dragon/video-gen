@@ -1,0 +1,214 @@
+[
+  {
+    "page_description": "Doctor Doom confronts Thanos amidst an army of insectoid creatures and followers.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          1988,
+          350
+        ],
+        "description": "Doctor Doom stands with arms outstretched, facing away from the viewer towards a swarm of insectoid creatures and soldiers.",
+        "dialogue": "",
+        "intensity": 6,
+        "panel_type": "establishing"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          32,
+          356,
+          638,
+          963
+        ],
+        "description": "Thanos shouts 'ENOUGH!' and leaps into the air towards Doom, landing heavily on the ground.",
+        "dialogue": "ENOUGH! THANOS.",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          658,
+          38,
+          979,
+          497
+        ],
+        "description": "Close-up shot of Thanos looking down at Doctor Doom with a stern expression.",
+        "dialogue": "DOOM.",
+        "intensity": 6,
+        "panel_type": "close_up"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          658,
+          504,
+          978,
+          963
+        ],
+        "description": "Thanos questions Doom about destroying the shield and wall, pointing out the cost.",
+        "dialogue": "YOU HAVE BROUGHT DOWN THE WALL--PIERCED THE SHIELD I SO CAREFULLY AND COSTLY BUILT--FOR WHAT? THIS?",
+        "intensity": 7,
+        "panel_type": "dialogue"
+      }
+    ],
+    "source_path": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_001.jpg",
+    "page_width": 1988,
+    "page_height": 3056,
+    "page_index": 0,
+    "page_file": "page_001.jpg"
+  },
+  {
+    "page_description": "Dr. Doom in a white cloak converses with Thanos, who wears a golden helmet and boasts about his past godhood.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          36,
+          26,
+          319,
+          349
+        ],
+        "description": "Doctor Doom in his white cloak raises a hand while talking to Thanos.",
+        "dialogue": "YOU WISH TO BE BARON OF THE WASTE? VERY WELL. I WILL PERMIT YOU TO KEEP THE HORDE IF YOU CAN FIND YOUR FAITH. CALL IT AN ENDOWMENT OF GOOD WILL. IF NOT...",
+        "intensity": 5,
+        "panel_type": "dialogue"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          27,
+          357,
+          317,
+          657
+        ],
+        "description": "Thanos looking ahead with a stern expression.",
+        "dialogue": "YOU OFFER ME A GIFT. ME? YOU FORGET, I WAS A GOD ONCE AS WELL. THE INFINITY GAUNTLET GAVE ME THAT POWER.",
+        "intensity": 6,
+        "panel_type": "dialogue"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          27,
+          659,
+          318,
+          960
+        ],
+        "description": "Close up of Thanos speaking intensely.",
+        "dialogue": "AND WHEN I WAS A GOD, I DID NOT USE THOSE POWERS AS A MORTAL WOULD...AS YOU HAVE... SAVING WHAT YOU CAN. NO, I WIELDED THEM AS A GOD SHOULD. IN JUDGMENT OF ALL LIVING THINGS.",
+        "intensity": 7,
+        "panel_type": "dialogue"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          318,
+          226,
+          483,
+          796
+        ],
+        "description": "Extreme close up on Thanos' eyes and brow.",
+        "dialogue": "YOU ARE A WEAK GOD. A PRETENDER.",
+        "intensity": 8,
+        "panel_type": "close_up"
+      },
+      {
+        "id": 5,
+        "bbox": [
+          483,
+          38,
+          616,
+          961
+        ],
+        "description": "Extreme close up on Thanos' eyes narrowing.",
+        "dialogue": "IT IS YOU WHO SHOULD BOW BEFORE ME.",
+        "intensity": 8,
+        "panel_type": "close_up"
+      },
+      {
+        "id": 6,
+        "bbox": [
+          629,
+          38,
+          978,
+          660
+        ],
+        "description": "Doctor Doom standing before Thanos who is seen from behind.",
+        "dialogue": "HMMM. AND DO YOU HAVE AN INFINITY GAUNTLET NOW?",
+        "intensity": 6,
+        "panel_type": "dialogue"
+      },
+      {
+        "id": 7,
+        "bbox": [
+          629,
+          668,
+          978,
+          963
+        ],
+        "description": "Thanos smiling confidently while speaking.",
+        "dialogue": "I DO NOT... YET I REMAIN THANOS. THE GREAT TYRANT. AND FOR YOU THAT WILL BE ENOUGH.",
+        "intensity": 7,
+        "panel_type": "dialogue"
+      }
+    ],
+    "source_path": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_002.jpg",
+    "page_width": 1988,
+    "page_height": 3056,
+    "page_index": 1,
+    "page_file": "page_002.jpg"
+  },
+  {
+    "page_description": "Doctor Doom confronts and defeats Annihilus in a brutal action sequence, culminating in Doom holding a skeletal remain and speaking with a green-armored character.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          37,
+          24,
+          233,
+          962
+        ],
+        "description": "Doctor Doom thrusts his armored fist into Annihilus, dealing a powerful blow.",
+        "dialogue": "HURK!",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          212,
+          38,
+          779,
+          961
+        ],
+        "description": "Doctor Doom stands amidst a swirling green mist holding a torn spinal column and skull, looking down triumphantly.",
+        "dialogue": "THAT APPEARS... ...UNTRUE.",
+        "intensity": 9,
+        "panel_type": "action"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          779,
+          39,
+          977,
+          962
+        ],
+        "description": "Doctor Doom holds a crushed skull while a subordinate green-armored entity looks on in fear and reverence.",
+        "dialogue": "ANNIHILUS... SSSSSS. I AM OWED PENANCE FOR THIS INDULGENCE. YESSSSS, GOD. YESSSSS. WHATEVER YOU WISSSH. THERE ARE HERETICS ATTACKING MY CASTLE...",
+        "intensity": 7,
+        "panel_type": "dialogue"
+      }
+    ],
+    "source_path": "comic_projects\\Secret_Wars_Doom_vs_Thanos\\panels\\page_003.jpg",
+    "page_width": 1988,
+    "page_height": 3056,
+    "page_index": 2,
+    "page_file": "page_003.jpg"
+  }
+]

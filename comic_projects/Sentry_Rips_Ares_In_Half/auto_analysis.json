@@ -1,0 +1,126 @@
+{
+  "traversal_beats": [
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_001.jpg",
+      "roi": [
+        0,
+        0,
+        1054,
+        890
+      ],
+      "motion": "push_in",
+      "dur": 5.0,
+      "name": "Hook: Sentry delivers a brutal, blood-splattering punch to Ares, i"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_001.jpg",
+      "roi": [
+        0,
+        890,
+        1054,
+        1600
+      ],
+      "motion": "hpan",
+      "dur": 5.0,
+      "name": "Context: Setting the ruined Asgardian scene as the devastating battle"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_002.jpg",
+      "roi": [
+        0,
+        0,
+        1054,
+        801
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.5,
+      "name": "Escalation: Ares confronts Sentry, expecting friendship, only for Sentry"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_002.jpg",
+      "roi": [
+        0,
+        801,
+        1054,
+        1600
+      ],
+      "motion": "pull_back",
+      "dur": 5.0,
+      "name": "Escalation: Zooming out on the tense, quiet before the storm as the two "
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_003.jpg",
+      "roi": [
+        0,
+        0,
+        1054,
+        973
+      ],
+      "motion": "push_in",
+      "dur": 5.5,
+      "name": "Confrontation: The blonde superhero lunges forward at high speed, closing t"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_004.jpg",
+      "roi": [
+        0,
+        0,
+        1054,
+        548
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.0,
+      "name": "Confrontation: Ares leaps aggressively through the air with a battle cry, m"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_004.jpg",
+      "roi": [
+        0,
+        442,
+        1054,
+        1600
+      ],
+      "motion": "push_in",
+      "dur": 5.5,
+      "name": "Turning_Point: A massive explosion obliterates a fortress wall with a blind"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_005.jpg",
+      "roi": [
+        0,
+        0,
+        1054,
+        945
+      ],
+      "motion": "hpan",
+      "dur": 5.5,
+      "name": "Climax: Massive stone structures crumble and collapse in a massive c"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_005.jpg",
+      "roi": [
+        0,
+        945,
+        1054,
+        1600
+      ],
+      "motion": "pull_back",
+      "dur": 5.5,
+      "name": "Conclusion: Pulling back to reveal the catastrophic aftermath of the cla"
+    },
+    {
+      "source": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_006.jpg",
+      "roi": [
+        0,
+        0,
+        1600,
+        1230
+      ],
+      "motion": "push_in",
+      "dur": 5.5,
+      "name": "Conclusion: Onlookers watch in sheer, unadulterated shock as the brutal "
+    }
+  ],
+  "script": "So during the chaos of Marvel\u2019s Siege on Asgard, Ares the God of War makes a fatal mistake by stepping to the Sentry. Check this out. Right off the bat, Sentry drops a brutal, blood-splattering punch that instantly sends Ares crashing through a tiled roof. As most of you know, this entire battlefield is already completely ruined, but these two powerhouses take it to a whole new level. Ares actually confronts Sentry, expecting a fair fight and calling them friends, only for Sentry to coldly drop the line, \"My mistake.\" Right after that tense quiet before the storm, Sentry lunges forward at insane speeds in a flash of pure aggression. Ares leaps into the air with a massive battle cry, and they instantly collide mid-flight. A massive explosion obliterates a fortress wall with a blinding beam of energy, sending stone structures crumbling into thick clouds of dust and violence. Following that catastrophic crash rocking the entire battlefield, Sentry grabs Ares by the throat and literally rips the God of War completely in half. Both heroes and villains watch in sheer, unadulterated shock. Make sure you follow for more.",
+  "story_summary": "During Marvel's Siege #2 on Asgard, Ares the God of War clashes with The Sentry in a brutal conflict. After an explosive aerial battle crashing through Asgardian walls, Sentry overwhelms the God of War in front of shocked onlookers, marking one of the most violent and iconic moments in Marvel history."
+}

@@ -1,0 +1,68 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial Black,62,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,2,0,1,5,2,2,40,40,640,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.08,0:00:00.52,Default,,0,0,0,,So check this
+Dialogue: 0,0:00:00.52,0:00:01.61,Default,,0,0,0,,out During Secret
+Dialogue: 0,0:00:01.61,0:00:02.84,Default,,0,0,0,,Wars Doctor Doom
+Dialogue: 0,0:00:02.95,0:00:03.51,Default,,0,0,0,,is the literal
+Dialogue: 0,0:00:03.51,0:00:04.17,Default,,0,0,0,,God Emperor of
+Dialogue: 0,0:00:04.18,0:00:05.25,Default,,0,0,0,,Battleworld but the
+Dialogue: 0,0:00:05.26,0:00:06.45,Default,,0,0,0,,Mad Titan refuses
+Dialogue: 0,0:00:06.45,0:00:06.79,Default,,0,0,0,,to bend the
+Dialogue: 0,0:00:06.79,0:00:08.31,Default,,0,0,0,,knee Thanos leaps
+Dialogue: 0,0:00:08.41,0:00:09.13,Default,,0,0,0,,through the air
+Dialogue: 0,0:00:09.24,0:00:10.57,Default,,0,0,0,,shouting enough setting
+Dialogue: 0,0:00:10.57,0:00:11.35,Default,,0,0,0,,up an explosive
+Dialogue: 0,0:00:11.35,0:00:12.62,Default,,0,0,0,,confrontation amid the
+Dialogue: 0,0:00:12.62,0:00:13.96,Default,,0,0,0,,destruction of Battleworld's
+Dialogue: 0,0:00:13.97,0:00:15.06,Default,,0,0,0,,walls As these
+Dialogue: 0,0:00:15.06,0:00:16.13,Default,,0,0,0,,two cosmic egos
+Dialogue: 0,0:00:16.14,0:00:17.45,Default,,0,0,0,,collide Doom coolly
+Dialogue: 0,0:00:17.46,0:00:18.21,Default,,0,0,0,,offers Thanos a
+Dialogue: 0,0:00:18.22,0:00:18.82,Default,,0,0,0,,chance to rule
+Dialogue: 0,0:00:18.82,0:00:19.36,Default,,0,0,0,,the waste if
+Dialogue: 0,0:00:19.36,0:00:20.66,Default,,0,0,0,,he dares Thanos
+Dialogue: 0,0:00:20.68,0:00:21.27,Default,,0,0,0,,sizes up his
+Dialogue: 0,0:00:21.28,0:00:22.39,Default,,0,0,0,,opponent hiding his
+Dialogue: 0,0:00:22.39,0:00:23.34,Default,,0,0,0,,true intentions behind
+Dialogue: 0,0:00:23.34,0:00:24.56,Default,,0,0,0,,a confident dangerous
+Dialogue: 0,0:00:24.56,0:00:25.70,Default,,0,0,0,,smirk and claiming
+Dialogue: 0,0:00:25.71,0:00:26.53,Default,,0,0,0,,Doom is just
+Dialogue: 0,0:00:26.53,0:00:27.20,Default,,0,0,0,,a weak god
+Dialogue: 0,0:00:27.36,0:00:28.02,Default,,0,0,0,,and a pretender
+Dialogue: 0,0:00:28.36,0:00:29.29,Default,,0,0,0,,But Doom remains
+Dialogue: 0,0:00:29.30,0:00:30.23,Default,,0,0,0,,unfazed by the
+Dialogue: 0,0:00:30.25,0:00:31.58,Default,,0,0,0,,arrogance asking if
+Dialogue: 0,0:00:31.58,0:00:32.39,Default,,0,0,0,,Thanos brought an
+Dialogue: 0,0:00:32.39,0:00:34.09,Default,,0,0,0,,Infinity Gauntlet Thanos
+Dialogue: 0,0:00:34.09,0:00:35.22,Default,,0,0,0,,smirks saying he
+Dialogue: 0,0:00:35.22,0:00:36.12,Default,,0,0,0,,does not yet
+Dialogue: 0,0:00:36.13,0:00:37.69,Default,,0,0,0,,remains Thanos Doom
+Dialogue: 0,0:00:37.80,0:00:38.88,Default,,0,0,0,,doesn't hesitate In
+Dialogue: 0,0:00:38.89,0:00:39.89,Default,,0,0,0,,a shocking brutal
+Dialogue: 0,0:00:39.89,0:00:41.16,Default,,0,0,0,,display of absolute
+Dialogue: 0,0:00:41.16,0:00:42.34,Default,,0,0,0,,godhood Doctor Doom
+Dialogue: 0,0:00:42.34,0:00:43.10,Default,,0,0,0,,drives his armored
+Dialogue: 0,0:00:43.11,0:00:44.10,Default,,0,0,0,,fist straight through
+Dialogue: 0,0:00:44.11,0:00:45.78,Default,,0,0,0,,Thanos's chest ripping
+Dialogue: 0,0:00:45.79,0:00:46.47,Default,,0,0,0,,out his entire
+Dialogue: 0,0:00:46.47,0:00:47.55,Default,,0,0,0,,skeleton and spine
+Dialogue: 0,0:00:47.89,0:00:48.77,Default,,0,0,0,,Standing in green
+Dialogue: 0,0:00:48.78,0:00:49.61,Default,,0,0,0,,mystical mist with
+Dialogue: 0,0:00:49.62,0:00:50.50,Default,,0,0,0,,his fallen foe
+Dialogue: 0,0:00:50.91,0:00:51.65,Default,,0,0,0,,Doom delivers the
+Dialogue: 0,0:00:51.72,0:00:53.03,Default,,0,0,0,,ice-cold whisper that
+Dialogue: 0,0:00:53.03,0:00:55.08,Default,,0,0,0,,appears untrue cementing
+Dialogue: 0,0:00:55.15,0:00:56.00,Default,,0,0,0,,his supreme rule
+Dialogue: 0,0:00:56.32,0:00:56.63,Default,,0,0,0,,Make sure you
+Dialogue: 0,0:00:56.63,0:00:57.28,Default,,0,0,0,,follow for more
+Dialogue: 0,0:00:57.30,0:00:58.51,Default,,0,0,0,,insane comic stories

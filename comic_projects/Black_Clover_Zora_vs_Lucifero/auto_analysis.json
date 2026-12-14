@@ -1,0 +1,126 @@
+{
+  "traversal_beats": [
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_001.png",
+      "roi": [
+        0,
+        0,
+        708,
+        560
+      ],
+      "motion": "hpan",
+      "dur": 4.5,
+      "name": "Hook: Lucifero's surreal demonic entity spreads its expansive blac"
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_002.png",
+      "roi": [
+        0,
+        0,
+        2750,
+        2048
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.0,
+      "name": "Context: The massive, mechanical monolithic block creature looms over"
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_003.png",
+      "roi": [
+        0,
+        0,
+        723,
+        705
+      ],
+      "motion": "push_in",
+      "dur": 5.0,
+      "name": "Escalation: A massive psychic and magical shockwave erupts from a small "
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_004.png",
+      "roi": [
+        0,
+        0,
+        1206,
+        716
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.0,
+      "name": "Escalation: The powerful horned devil screams 'A fight to the death!!', "
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_005.png",
+      "roi": [
+        0,
+        0,
+        942,
+        815
+      ],
+      "motion": "hpan",
+      "dur": 5.5,
+      "name": "Confrontation: Wide splash showing the horned demon on the left facing off "
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_006.png",
+      "roi": [
+        0,
+        0,
+        712,
+        659
+      ],
+      "motion": "push_in",
+      "dur": 5.0,
+      "name": "Confrontation: The horned demon clashes fists directly with a cloaked mage "
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_007.png",
+      "roi": [
+        0,
+        0,
+        1095,
+        569
+      ],
+      "motion": "hpan_reverse",
+      "dur": 5.0,
+      "name": "Turning_Point: Fist-to-sword impact as the horned winged demon unleashes sh"
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_007.png",
+      "roi": [
+        0,
+        527,
+        1095,
+        1600
+      ],
+      "motion": "push_in",
+      "dur": 4.0,
+      "name": "Turning_Point: Close-up reaction shot of a character looking wide-eyed and "
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_007.png",
+      "roi": [
+        0,
+        0,
+        1095,
+        1600
+      ],
+      "motion": "vpan",
+      "dur": 4.5,
+      "name": "Climax: Full-page composite action layout capturing the explosive cu"
+    },
+    {
+      "source": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_008.jpg",
+      "roi": [
+        0,
+        0,
+        1045,
+        765
+      ],
+      "motion": "pull_back",
+      "dur": 9.5,
+      "name": "Conclusion: The terrifying horned demon Lucifero stands supreme as the f"
+    }
+  ],
+  "script": "So, as most of you know, Black Clover\u2019s Spade Kingdom Raid reaches absolute apocalyptic dread when Lucifero spreads his massive black wings and manifests! Check this out. The King of Devils pins everyone to the earth with overwhelming, crushing gravity, instantly reducing the Magic Knights' giant mechanical bull to rubble. \n\nFollowing that devastating wave, Zora and Secre step up and defy all odds, combining Counter Trap and Sealing Magic to absorb Lucifero's brutal punch. Screaming that this is a fight to the death, Zora goes completely fist-to-fist with the supreme devil in a stunning display of close-quarters magic combat! \n\nOf course, sheer willpower can only hold off a god for so long, and Zora\u2019s arm shatters under the unimaginable destructive power. Yet that single, insane moment of defiance buys crucial seconds. The tide shifts, and Yami, Nacht, Yuno, and Asta finally step into the fray to begin the ultimate counter-attack. Lucifero stands supreme, but the real war starts now. Make sure you follow for more epic breakdowns.",
+  "story_summary": "During the intense Spade Kingdom Raid, the supreme devil Lucifero manifests to crush the Magic Knights with overwhelming gravitational force. Pushed to their absolute limits, the heroes step up to deliver a desperate counter-attack, engaging the King of Devils in a brutal, fist-to-fist clash of magic and sheer willpower to buy crucial seconds for Asta and Yuno's final strike."
+}

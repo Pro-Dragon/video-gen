@@ -8,6 +8,4 @@ temp/
 *.wav
 *.mp3
 *.aac
-comic_projects/*/
-!comic_projects/README.md
 

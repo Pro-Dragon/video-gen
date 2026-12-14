@@ -1,0 +1,491 @@
+[
+  {
+    "page_description": "An intense action sequence where Sentry punches Ares violently, sending him crashing into a roof, followed by dialogue as Sentry confronts Ares.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          1054,
+          432
+        ],
+        "description": "Sentry delivers a brutal, blood-splattering punch to Ares, knocking him backwards through the air.",
+        "dialogue": "",
+        "intensity": 10,
+        "panel_type": "action"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          432,
+          433,
+          1054,
+          597
+        ],
+        "description": "Ares crashes hard into a tiled roof structure as Sentry lands nearby.",
+        "dialogue": "CHUCK ARRRCGH! BOOM",
+        "intensity": 9,
+        "panel_type": "action"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          597,
+          432,
+          1054,
+          814
+        ],
+        "description": "Close-up of Ares recovering amidst flying roof tiles and debris in a cloud of dust.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          814,
+          432,
+          1054,
+          966
+        ],
+        "description": "Ares stands holding a weapon while Sentry stands at a distance on a raised platform, confronting him.",
+        "dialogue": "SENTRY, I EXPECTED MORE OF YOU... I THOUGHT US FRIENDS.",
+        "intensity": 6,
+        "panel_type": "dialogue"
+      }
+    ],
+    "source_path": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_001.jpg",
+    "page_width": 1054,
+    "page_height": 1600,
+    "page_index": 0,
+    "page_file": "page_001.jpg"
+  },
+  {
+    "page_description": "A split-panel comic page showing a blonde-haired hero with glowing yellow eyes in a dynamic stance on the left, and a menacing armored warrior standing amidst debris on the right.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          51,
+          37,
+          966,
+          604
+        ],
+        "description": "A blonde-haired hero with glowing yellow eyes crouches in a dynamic pose, wearing a blue and yellow costume with a cape.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          32,
+          427,
+          991,
+          999
+        ],
+        "description": "An armored warrior wearing a helmet with a crest and a skull emblem on his chest stands amidst dust and debris.",
+        "dialogue": "MY MISTAKE.",
+        "intensity": 7,
+        "panel_type": "reaction"
+      }
+    ],
+    "source_path": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_002.jpg",
+    "page_width": 1054,
+    "page_height": 1600,
+    "page_index": 1,
+    "page_file": "page_002.jpg"
+  },
+  {
+    "page_description": "An intense battle between a blonde superhero in a yellow and blue costume and a warrior in gladiator-like armor wielding an axe.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          55,
+          36,
+          160,
+          946
+        ],
+        "description": "Close-up of the boots of a character standing or running on the ground.",
+        "dialogue": "",
+        "intensity": 3,
+        "panel_type": "establishing"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          165,
+          0,
+          480,
+          920
+        ],
+        "description": "The blonde superhero lunges forward at high speed, grabbing the helmeted warrior by the throat.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          457,
+          75,
+          966,
+          283
+        ],
+        "description": "The warrior reacts as he gets struck, with sound effects representing the impact.",
+        "dialogue": "RRRACGCH!",
+        "intensity": 8,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          461,
+          260,
+          966,
+          536
+        ],
+        "description": "Extreme close-up of the blonde superhero's face with glowing eyes and droplets of blood.",
+        "dialogue": "",
+        "intensity": 9,
+        "panel_type": "close_up"
+      },
+      {
+        "id": 5,
+        "bbox": [
+          483,
+          521,
+          1000,
+          1000
+        ],
+        "description": "The blonde superhero slams the armored warrior down into the ground with a massive impact.",
+        "dialogue": "HHAAAR! KRAKOOM",
+        "intensity": 10,
+        "panel_type": "action"
+      }
+    ],
+    "source_path": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_003.jpg",
+    "page_width": 1054,
+    "page_height": 1600,
+    "page_index": 2,
+    "page_file": "page_003.jpg"
+  },
+  {
+    "page_description": "An action-packed comic book page showing a dynamic battle involving Sentry and Ares, with explosions and soldiers fighting below.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          1000,
+          273
+        ],
+        "description": "Sentry flies off to the left while Ares screams and attacks with his battle axe amidst smoke and fighter jets.",
+        "dialogue": "HHUUAAAGGH!",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          0,
+          276,
+          1000,
+          440
+        ],
+        "description": "Ares leaps aggressively through the air against a backdrop of clouds, smoke trails, and fighter jets.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          0,
+          444,
+          1000,
+          664
+        ],
+        "description": "Close-up of Sentry rushing forward with glowing yellow eyes and a fierce expression.",
+        "dialogue": "",
+        "intensity": 9,
+        "panel_type": "close_up"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          0,
+          664,
+          1000,
+          966
+        ],
+        "description": "A massive explosion hits a fortress wall with a beam of energy, while soldiers and warriors battle below.",
+        "dialogue": "KRABOOM",
+        "intensity": 10,
+        "panel_type": "action"
+      }
+    ],
+    "source_path": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_004.jpg",
+    "page_width": 1054,
+    "page_height": 1600,
+    "page_index": 3,
+    "page_file": "page_004.jpg"
+  },
+  {
+    "page_description": "An action-packed comic page featuring a fierce battle between a powerful glowing superhero and a bearded warrior.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          48,
+          33,
+          161,
+          843
+        ],
+        "description": "A character in armor and blue cape looks surprised and shocked, with a second character holding a large sword in the background.",
+        "dialogue": "MADNESS.",
+        "intensity": 6,
+        "panel_type": "dialogue"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          168,
+          48,
+          336,
+          944
+        ],
+        "description": "A large stone structure collapses or crumbles in a cloud of dust and debris.",
+        "dialogue": "",
+        "intensity": 5,
+        "panel_type": "establishing"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          342,
+          48,
+          610,
+          946
+        ],
+        "description": "A warrior with an axe leaps furiously toward a glowing golden-eyed superhero in the foreground.",
+        "dialogue": "HHHAAAA!",
+        "intensity": 9,
+        "panel_type": "action"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          611,
+          48,
+          758,
+          946
+        ],
+        "description": "The glowing superhero lands a devastating punch to the warrior's face, breaking his nose with blood splattering.",
+        "dialogue": "",
+        "intensity": 10,
+        "panel_type": "action"
+      },
+      {
+        "id": 5,
+        "bbox": [
+          763,
+          48,
+          969,
+          946
+        ],
+        "description": "The glowing superhero grabs the injured warrior by the throat, choking him as he gasps for air.",
+        "dialogue": "HUURKK",
+        "intensity": 8,
+        "panel_type": "action"
+      }
+    ],
+    "source_path": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_005.jpg",
+    "page_width": 1054,
+    "page_height": 1600,
+    "page_index": 4,
+    "page_file": "page_005.jpg"
+  },
+  {
+    "page_description": "A visceral and violent comic book page dominated by the Sentry ripping a figure in half, creating a massive explosion of blood and viscera, witnessed by numerous horrified heroes and onlookers.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          18,
+          22,
+          163,
+          298
+        ],
+        "description": "Onlookers reacting to the events from a distance, including a female hero.",
+        "dialogue": "@#$%, IS HE GOING TO--?",
+        "intensity": 6,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          168,
+          0,
+          329,
+          173
+        ],
+        "description": "Close-up of a character's face expressing extreme pain and horror as the gore splatters.",
+        "dialogue": "GGKK!",
+        "intensity": 9,
+        "panel_type": "close_up"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          1,
+          0,
+          803,
+          796
+        ],
+        "description": "The central dramatic moment: The Sentry floating above, violently tearing a body in half with massive amounts of blood and exposed intestines spraying outwards.",
+        "dialogue": "",
+        "intensity": 10,
+        "panel_type": "action"
+      },
+      {
+        "id": 4,
+        "bbox": [
+          602,
+          0,
+          1000,
+          103
+        ],
+        "description": "Bystanders and a photographer reacting with shock.",
+        "dialogue": "",
+        "intensity": 7,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 5,
+        "bbox": [
+          712,
+          117,
+          936,
+          171
+        ],
+        "description": "Civilians and a reporter on the street witnessing the horror.",
+        "dialogue": "",
+        "intensity": 6,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 6,
+        "bbox": [
+          588,
+          153,
+          975,
+          237
+        ],
+        "description": "Reporters and camera crew broadcasting the event.",
+        "dialogue": "",
+        "intensity": 6,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 7,
+        "bbox": [
+          672,
+          230,
+          953,
+          311
+        ],
+        "description": "Venom reacting to the carnage with blood splattered on him.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 8,
+        "bbox": [
+          743,
+          303,
+          946,
+          372
+        ],
+        "description": "Cameraman filming the gruesome scene in disbelief.",
+        "dialogue": "",
+        "intensity": 7,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 9,
+        "bbox": [
+          709,
+          345,
+          999,
+          442
+        ],
+        "description": "Close-up of a pink-skinned character looking shocked.",
+        "dialogue": "",
+        "intensity": 7,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 10,
+        "bbox": [
+          702,
+          404,
+          997,
+          584
+        ],
+        "description": "Various heroes (including Ares and others) watching in stunned horror.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 11,
+        "bbox": [
+          700,
+          524,
+          966,
+          631
+        ],
+        "description": "Moon Knight staring with wide, dead-eyed shock.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 12,
+        "bbox": [
+          617,
+          626,
+          999,
+          856
+        ],
+        "description": "Iron Man and another armored hero reacting to the brutal display.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "reaction"
+      },
+      {
+        "id": 13,
+        "bbox": [
+          0,
+          799,
+          1000,
+          1230
+        ],
+        "description": "The Sentry standing ominously amidst the aftermath, holding part of the torn body, bathed in a fiery, bloody glow.",
+        "dialogue": "",
+        "intensity": 9,
+        "panel_type": "close_up"
+      }
+    ],
+    "source_path": "comic_projects\\Sentry_Rips_Ares_In_Half\\panels\\page_006.jpg",
+    "page_width": 1600,
+    "page_height": 1230,
+    "page_index": 5,
+    "page_file": "page_006.jpg"
+  }
+]

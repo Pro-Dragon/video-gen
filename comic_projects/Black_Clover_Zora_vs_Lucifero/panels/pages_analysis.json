@@ -1,0 +1,225 @@
+[
+  {
+    "page_description": "A striking full-page splash illustration featuring a surreal, demonic entity with large black wings, horns, and a swirling textured body or orb structure below.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          708,
+          1000
+        ],
+        "description": "A surreal demonic entity with expansive black wings, multiple horns, and a swirling textured lower body, set against a stark white background with ink splatter accents.",
+        "dialogue": "",
+        "intensity": 8,
+        "panel_type": "splash"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_001.png",
+    "page_width": 708,
+    "page_height": 1000,
+    "page_index": 0,
+    "page_file": "page_001.png"
+  },
+  {
+    "page_description": "A dramatic splash page showing a massive, blocky, mechanical creature or structure rampaging with immense destructive force, surrounded by debris, smoke, and vines.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          2750,
+          2048
+        ],
+        "description": "A massive, mechanical, monolithic creature made of blocks charges forward, generating large clouds of smoke and debris, with Japanese sound effects and title text on the right side.",
+        "dialogue": "",
+        "intensity": 9,
+        "panel_type": "splash"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_002.png",
+    "page_width": 2750,
+    "page_height": 2048,
+    "page_index": 1,
+    "page_file": "page_002.png"
+  },
+  {
+    "page_description": "A full-page splash panel showing a powerful magical explosion or release of energy from a central winged figure, with multiple silhouetted figures flying backward from the impact.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          723,
+          705
+        ],
+        "description": "A massive psychic or magical shockwave erupts from a small winged demonic figure floating in the center. Dark silhouetted combatants are blasted outward into the surrounding buildings and streets amidst intense energy lines and sound effects.",
+        "dialogue": "",
+        "intensity": 10,
+        "panel_type": "splash"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_003.png",
+    "page_width": 723,
+    "page_height": 705,
+    "page_index": 2,
+    "page_file": "page_003.png"
+  },
+  {
+    "page_description": "Full-page splash panel featuring a menacing horned devil character from Black Clover, with dark aura lines and Japanese text on the left.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          1206,
+          1312
+        ],
+        "description": "A powerful devil with multiple horns, clawed fingers, and a hole in its chest stands menacingly with arms spread out. Japanese vertical text is visible on the bottom left.",
+        "dialogue": "\u6b7b\u95d8\u5fc5\u81f3!!",
+        "intensity": 9,
+        "panel_type": "splash"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_004.png",
+    "page_width": 1206,
+    "page_height": 1312,
+    "page_index": 3,
+    "page_file": "page_004.png"
+  },
+  {
+    "page_description": "An intense manga splash panel depicting a demon-like figure confronting human characters amidst magical runes and dynamic action lines.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          10,
+          10,
+          942,
+          815
+        ],
+        "description": "A wide splash panel showing a horned demon on the left facing off against characters surrounded by floating magical magic-circle banners and intense speed lines.",
+        "dialogue": "",
+        "intensity": 9,
+        "panel_type": "splash"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_005.png",
+    "page_width": 942,
+    "page_height": 815,
+    "page_index": 4,
+    "page_file": "page_005.png"
+  },
+  {
+    "page_description": "A high-intensity action spread showing a horned demon clashing fists with a magical knight in a dynamic face-off.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          0,
+          0,
+          712,
+          659
+        ],
+        "description": "A horned demon on the left clashes fists with a cloaked magical knight on the right amidst intense speed lines and debris.",
+        "dialogue": "",
+        "intensity": 9,
+        "panel_type": "action"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_006.png",
+    "page_width": 712,
+    "page_height": 659,
+    "page_index": 5,
+    "page_file": "page_006.png"
+  },
+  {
+    "page_description": "An action-packed manga page from Black Clover showing a fierce battle between a horned devil figure and a magic knight.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          55,
+          0,
+          703,
+          1000
+        ],
+        "description": "A horned, winged demon clashes fist-to-sword with a cape-wearing magic knight in a dynamic horizontal confrontation.",
+        "dialogue": "\u9b45\u305b\u308d\u5148\u8f29\u306e\u610f\u5730\u30fc!!",
+        "intensity": 9,
+        "panel_type": "action"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          725,
+          55,
+          1000,
+          1000
+        ],
+        "description": "Close-up reaction shot of a character looking wide-eyed and stunned during the combat.",
+        "dialogue": "",
+        "intensity": 7,
+        "panel_type": "reaction"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_007.png",
+    "page_width": 1095,
+    "page_height": 1600,
+    "page_index": 6,
+    "page_file": "page_007.png"
+  },
+  {
+    "page_description": "A dynamic colored comic book page from Black Clover featuring a massive battle against a horned demon, with Yami, Asta, and another character preparing for the final clash.",
+    "panels": [
+      {
+        "id": 1,
+        "bbox": [
+          17,
+          17,
+          616,
+          627
+        ],
+        "description": "The terrifying horned demon Lucifero stands prominently on the left side of the spread, charging energy with an intense gaze, while a smaller panel insert shows Yami above.",
+        "dialogue": "A FIGHT TO THE DEATH!!",
+        "intensity": 9,
+        "panel_type": "action"
+      },
+      {
+        "id": 2,
+        "bbox": [
+          23,
+          17,
+          477,
+          765
+        ],
+        "description": "Composite upper action layout showing Yami on the right preparing for battle against the backdrop of the demon.",
+        "dialogue": "THIS IS THE FINAL BATTLE...!! LET'S DO THIS!!",
+        "intensity": 8,
+        "panel_type": "action"
+      },
+      {
+        "id": 3,
+        "bbox": [
+          486,
+          377,
+          978,
+          765
+        ],
+        "description": "Asta and Yuno-like character smiling and shouting in determination during the peak of the battle.",
+        "dialogue": "YESSIR!",
+        "intensity": 8,
+        "panel_type": "dialogue"
+      }
+    ],
+    "source_path": "comic_projects\\Black_Clover_Zora_vs_Lucifero\\panels\\page_008.jpg",
+    "page_width": 1045,
+    "page_height": 765,
+    "page_index": 7,
+    "page_file": "page_008.jpg"
+  }
+]

@@ -1,0 +1,70 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial Black,62,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,2,0,1,5,2,2,40,40,640,1
+Style: TitleHook,Impact,82,&H0000D7FF,&H000000FF,&H00000000,&HC0000000,-1,0,0,0,100,100,3,0,1,6,3,8,40,40,180,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:02.60,TitleHook,,0,0,0,,{\fad(120,250)}ZORA VS LUCIFERO
+Dialogue: 0,0:00:00.08,0:00:01.07,Default,,0,0,0,,So as most
+Dialogue: 0,0:00:01.08,0:00:01.46,Default,,0,0,0,,of you know
+Dialogue: 0,0:00:01.68,0:00:02.64,Default,,0,0,0,,Black Clover’s Spade
+Dialogue: 0,0:00:02.69,0:00:03.94,Default,,0,0,0,,Kingdom Raid reaches
+Dialogue: 0,0:00:04.00,0:00:05.45,Default,,0,0,0,,absolute apocalyptic dread
+Dialogue: 0,0:00:05.68,0:00:06.71,Default,,0,0,0,,when Lucifero spreads
+Dialogue: 0,0:00:06.72,0:00:07.62,Default,,0,0,0,,his massive black
+Dialogue: 0,0:00:07.63,0:00:09.10,Default,,0,0,0,,wings and manifests
+Dialogue: 0,0:00:09.42,0:00:09.89,Default,,0,0,0,,Check this out
+Dialogue: 0,0:00:10.21,0:00:10.61,Default,,0,0,0,,The King of
+Dialogue: 0,0:00:10.62,0:00:11.98,Default,,0,0,0,,Devils pins everyone
+Dialogue: 0,0:00:11.98,0:00:12.47,Default,,0,0,0,,to the earth
+Dialogue: 0,0:00:12.48,0:00:14.04,Default,,0,0,0,,with overwhelming crushing
+Dialogue: 0,0:00:14.05,0:00:15.73,Default,,0,0,0,,gravity instantly reducing
+Dialogue: 0,0:00:15.73,0:00:16.61,Default,,0,0,0,,the Magic Knights'
+Dialogue: 0,0:00:16.73,0:00:17.78,Default,,0,0,0,,giant mechanical bull
+Dialogue: 0,0:00:17.93,0:00:19.14,Default,,0,0,0,,to rubble Following
+Dialogue: 0,0:00:19.14,0:00:20.20,Default,,0,0,0,,that devastating wave
+Dialogue: 0,0:00:20.52,0:00:21.59,Default,,0,0,0,,Zora and Secre
+Dialogue: 0,0:00:21.60,0:00:22.15,Default,,0,0,0,,step up and
+Dialogue: 0,0:00:22.15,0:00:23.27,Default,,0,0,0,,defy all odds
+Dialogue: 0,0:00:23.45,0:00:24.36,Default,,0,0,0,,combining Counter Trap
+Dialogue: 0,0:00:24.66,0:00:25.45,Default,,0,0,0,,and Sealing Magic
+Dialogue: 0,0:00:25.62,0:00:26.69,Default,,0,0,0,,to absorb Lucifero's
+Dialogue: 0,0:00:26.70,0:00:28.04,Default,,0,0,0,,brutal punch Screaming
+Dialogue: 0,0:00:28.05,0:00:28.37,Default,,0,0,0,,that this is
+Dialogue: 0,0:00:28.37,0:00:28.84,Default,,0,0,0,,a fight to
+Dialogue: 0,0:00:28.84,0:00:29.94,Default,,0,0,0,,the death Zora
+Dialogue: 0,0:00:29.95,0:00:31.40,Default,,0,0,0,,goes completely fist-to-fist
+Dialogue: 0,0:00:31.41,0:00:32.03,Default,,0,0,0,,with the supreme
+Dialogue: 0,0:00:32.03,0:00:32.62,Default,,0,0,0,,devil in a
+Dialogue: 0,0:00:32.62,0:00:33.72,Default,,0,0,0,,stunning display of
+Dialogue: 0,0:00:33.73,0:00:35.49,Default,,0,0,0,,close-quarters magic combat
+Dialogue: 0,0:00:35.80,0:00:36.82,Default,,0,0,0,,Of course sheer
+Dialogue: 0,0:00:36.82,0:00:37.72,Default,,0,0,0,,willpower can only
+Dialogue: 0,0:00:37.72,0:00:38.39,Default,,0,0,0,,hold off a
+Dialogue: 0,0:00:38.39,0:00:39.02,Default,,0,0,0,,god for so
+Dialogue: 0,0:00:39.02,0:00:40.17,Default,,0,0,0,,long and Zora’s
+Dialogue: 0,0:00:40.17,0:00:41.13,Default,,0,0,0,,arm shatters under
+Dialogue: 0,0:00:41.13,0:00:42.40,Default,,0,0,0,,the unimaginable destructive
+Dialogue: 0,0:00:42.41,0:00:43.52,Default,,0,0,0,,power Yet that
+Dialogue: 0,0:00:43.52,0:00:45.05,Default,,0,0,0,,single insane moment
+Dialogue: 0,0:00:45.06,0:00:46.06,Default,,0,0,0,,of defiance buys
+Dialogue: 0,0:00:46.10,0:00:47.43,Default,,0,0,0,,crucial seconds The
+Dialogue: 0,0:00:47.43,0:00:48.55,Default,,0,0,0,,tide shifts and
+Dialogue: 0,0:00:48.56,0:00:50.40,Default,,0,0,0,,Yami Nacht Yuno
+Dialogue: 0,0:00:50.59,0:00:51.51,Default,,0,0,0,,and Asta finally
+Dialogue: 0,0:00:51.52,0:00:51.95,Default,,0,0,0,,step into the
+Dialogue: 0,0:00:51.95,0:00:52.59,Default,,0,0,0,,fray to begin
+Dialogue: 0,0:00:52.59,0:00:53.66,Default,,0,0,0,,the ultimate counter-attack
+Dialogue: 0,0:00:53.97,0:00:55.50,Default,,0,0,0,,Lucifero stands supreme
+Dialogue: 0,0:00:55.82,0:00:56.30,Default,,0,0,0,,but the real
+Dialogue: 0,0:00:56.30,0:00:57.14,Default,,0,0,0,,war starts now
+Dialogue: 0,0:00:57.45,0:00:57.74,Default,,0,0,0,,Make sure you
+Dialogue: 0,0:00:57.74,0:00:58.41,Default,,0,0,0,,follow for more
+Dialogue: 0,0:00:58.49,0:00:59.31,Default,,0,0,0,,epic breakdowns

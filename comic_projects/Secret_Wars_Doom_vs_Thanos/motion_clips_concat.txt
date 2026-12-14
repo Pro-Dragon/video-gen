@@ -1,0 +1,7 @@
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_01.mp4'
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_02.mp4'
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_03.mp4'
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_04.mp4'
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_05.mp4'
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_06.mp4'
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/comic_projects/Secret_Wars_Doom_vs_Thanos/motion_clips/shot_07.mp4'
