@@ -1,0 +1,17 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial Black,70,&H0000FFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,2,0,1,5,2,2,40,40,450,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.10,0:00:00.78,Default,,0,0,0,,WELCOME TO THE
+Dialogue: 0,0:00:00.79,0:00:02.04,Default,,0,0,0,,AUTOMATED SHORT VIDEO
+Dialogue: 0,0:00:02.05,0:00:04.25,Default,,0,0,0,,GENERATOR EVERYTHING IS
+Dialogue: 0,0:00:04.26,0:00:05.36,Default,,0,0,0,,CONFIGURED AND RENDERING
+Dialogue: 0,0:00:05.38,0:00:06.01,Default,,0,0,0,,PROPERLY

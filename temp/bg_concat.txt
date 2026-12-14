@@ -1,0 +1,5 @@
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/temp/footage/bg_000.png'
+duration 4.00
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/temp/footage/bg_001.png'
+duration 2.89
+file 'C:/Users/nagis/OneDrive/Documents/experiments/video-gen/temp/footage/bg_002.png'
