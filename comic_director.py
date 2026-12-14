@@ -31,16 +31,11 @@ from config import (
     VIDEO_WIDTH,
     VIDEO_HEIGHT,
     FPS,
-    SUBTITLE_FONT_NAME,
-    SUBTITLE_FONT_SIZE,
-    SUBTITLE_PRIMARY_COLOR,
-    SUBTITLE_OUTLINE_COLOR,
-    SUBTITLE_OUTLINE_WIDTH,
-    SUBTITLE_SHADOW_DEPTH,
-    SUBTITLE_MARGIN_V,
-    SUBTITLE_WORDS_PER_GROUP,
-    GEMINI_API_KEY,
+    TTS_VOICE,
+    TTS_RATE,
+    GEMINI_API_KEYS,
 )
+from gemini_client import generate_with_fallback
 
 from panel_extractor import extract_directorial_scenes, DOOM_ROI_MAP
 from cinematic_traversal import (
@@ -48,24 +43,23 @@ from cinematic_traversal import (
     DOOM_TRAVERSAL_BEATS,
 )
 from comic_analyzer import auto_analyze_comic
+from subtitle_renderer import create_ass_subtitles
 
-MASTER_SCRIPT_PROMPT = """You are an expert comic-book storyteller, cinematic video director, and professional short-form video editor for YouTube Shorts and Instagram Reels.
+MASTER_SCRIPT_PROMPT = """You are a fast-paced, fluent comic-book storyteller for YouTube Shorts (like Comics Explained #Shorts).
 
 Story / Event: "{story}"
 Featured Character: "{character}"
 
-Write a high-retention narration script following these strict rules:
-1. HOOK (0-5s): Start with a shocking opening line that immediately grabs attention (e.g. "In the entire history of Marvel Comics...", "This is the single most terrifying moment...").
-2. CONTEXT (5-15s): Introduce the character's terrifying power, stakes, or the impossible setup.
-3. DEVELOPMENT (15-30s): Build the standoff or confrontation with dramatic quotes or dialogue.
-4. TURNING POINT (30-42s): The fatal arrogance, mistake, or challenge.
-5. CLIMAX (42-52s): The brutal or epic peak payoff (godlike display or brutal defeat).
-6. CONCLUSION (52-59s): A chilling, memorable final line or quote.
+Write a smooth, high-retention narration script following these strict rules:
+1. HOOK (0-4s): Punchy, conversational opener that grabs attention immediately (e.g., "Check this out...", "In Marvel Comics, {character} has had some ridiculously OP moments...").
+2. CONTEXT & ESCALATION (4-24s): Smoothly set the stakes and build the confrontation in natural spoken language.
+3. CLIMAX & PAYOFF (24-45s): Deliver the turning point and epic/brutal payoff with energy.
+4. CLOSER (45-53s): Crisp final punchline plus a brief natural CTA (e.g., "Make sure you follow for more.").
 
 STRICT CONSTRAINTS:
-- Script MUST be between 130 and 145 words (so at +12% speech speed it lasts 55-59 seconds).
-- Return ONLY the spoken narration text. No stage directions, no shot numbers, no timestamps, no brackets.
-- Make it sound like a mature, passionate comic enthusiast explaining an unbelievable moment to a friend.
+- Script MUST be between 170 and 195 words (so at +22% speech rate it runs ~50-53 seconds).
+- Keep the flow continuous and conversational — avoid stiff narrator clichés or excessive "..." pauses.
+- Return ONLY the spoken narration text. No stage directions, shot numbers, timestamps, or brackets.
 """
 
 DOOM_DEMO_SCRIPT = """In the entire history of Marvel Comics, this is the most terrifying Doctor Doom moment ever written.
@@ -230,43 +224,80 @@ def build_cinematic_soundtrack(
     total_duration: float,
     impact_cues: list[float],
     output_wav: Path,
+    mode: str = "pulse",
 ) -> Path:
-    """Synthesizes a dark cinematic ambient drone and dramatic sub-bass impacts."""
+    """Synthesizes background beat: 'pulse' (clean synth bed) or 'phonk' (132 BPM 808 bass edit)."""
     sr = 44100
     n_samples = int(sr * total_duration)
     t = np.linspace(0, total_duration, n_samples, endpoint=False)
+    rng = np.random.default_rng(42)
 
-    # 1. Dark sub-bass tension drone (A1 55Hz, C2 65.4Hz minor third)
-    lfo1 = 0.5 + 0.5 * np.sin(2 * np.pi * 0.12 * t)
-    lfo2 = 0.5 + 0.5 * np.sin(2 * np.pi * 0.08 * t)
-    drone = (
-        0.35 * np.sin(2 * np.pi * 55.0 * t) * lfo1
-        + 0.25 * np.sin(2 * np.pi * 65.41 * t) * lfo2
-        + 0.20 * np.sin(2 * np.pi * 82.41 * t)
-        + 0.15 * np.sin(2 * np.pi * 110.0 * t) * (1 - lfo1)
-    )
-    rumble = np.random.normal(0, 0.04, n_samples)
-    drone = drone + rumble
-    kernel_size = 80
-    drone = np.convolve(drone, np.ones(kernel_size) / kernel_size, mode="same")
-    ambient_layer = drone * 0.12  # Soft tension bed
+    if mode == "phonk":
+        # 132 BPM Phonk / Trap 808 Bass Edit (2.20 beats/sec)
+        bps = 132.0 / 60.0
+        beat_pos = t * bps
+        beat_phase = beat_pos % 1.0
+        bar_idx = (beat_pos.astype(int) // 4) % 4
 
-    # 2. Sub-bass impacts
+        # Saturated 808 sub-bass + kick transient on beats
+        kick_pitch = 42.0 + 75.0 * np.exp(-beat_phase * 18.0)
+        kick_phase = 2 * np.pi * np.cumsum(kick_pitch) / sr
+        kick = np.sin(kick_phase) * np.exp(-beat_phase * 5.5)
+
+        sub_roots = np.array([46.25, 41.20, 51.91, 38.89])[bar_idx]
+        sub_phase = 2 * np.pi * np.cumsum(sub_roots) / sr
+        sub_808 = np.tanh(2.4 * np.sin(sub_phase)) * (0.55 + 0.45 * np.exp(-beat_phase * 3.5))
+
+        # Crisp clap on beats 2 & 4 + 16th hi-hats
+        is_clap = ((beat_pos.astype(int) % 2) == 1).astype(np.float32)
+        clap = rng.normal(0, 0.35, n_samples) * np.exp(-beat_phase * 22.0) * is_clap
+        hat_phase = (beat_pos * 2.0) % 1.0
+        hats = rng.normal(0, 0.14, n_samples) * np.exp(-hat_phase * 34.0)
+
+        # Signature dark phonk cowbell lead (sparse rhythmic hook)
+        step = (beat_pos * 2.0).astype(int) % 8
+        cow_freqs = np.array([587.3, 0.0, 659.3, 587.3, 784.0, 0.0, 698.5, 587.3])[step]
+        cow_env = np.exp(-((beat_pos * 2.0) % 1.0) * 14.0) * (cow_freqs > 0)
+        cow_phase = 2 * np.pi * np.cumsum(np.maximum(cow_freqs, 1.0)) / sr
+        cowbell = (0.6 * np.sin(cow_phase) + 0.4 * np.sin(1.5 * cow_phase)) * cow_env * 0.18
+
+        # Build-up / drop dynamics: softer intro (0..4s), full 808 energy after 4s
+        drop_env = np.where(t < 3.5, 0.45, 1.0)
+        music_bed = (0.42 * sub_808 + 0.32 * kick + 0.18 * clap + 0.12 * hats + cowbell) * drop_env * 0.24
+    else:
+        beat_phase = (t * 2.0) % 1.0
+        kick_env = np.exp(-beat_phase * 9.0)
+        hat_phase = (t * 4.0) % 1.0
+        hat_env = np.exp(-hat_phase * 28.0)
+
+        bar_idx = ((t / 2.0).astype(int)) % 4
+        roots = np.array([55.0, 43.65, 65.41, 49.0])[bar_idx]
+        bass_phase = 2 * np.pi * np.cumsum(roots) / sr
+        synth_bass = np.sin(bass_phase) * (0.45 + 0.55 * kick_env)
+        pad = (
+            0.22 * np.sin(2 * bass_phase)
+            + 0.14 * np.sin(3 * bass_phase)
+            + 0.08 * np.sin(4 * bass_phase) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.25 * t))
+        )
+        pulse_tick = rng.normal(0, 0.05, n_samples) * hat_env
+        music_bed = (0.38 * synth_bass + 0.30 * pad + pulse_tick) * 0.14
+
+    # Sub-bass transition impacts
     impact_layer = np.zeros(n_samples)
-    imp_samples = int(sr * 2.5)
-    it = np.linspace(0, 2.5, imp_samples)
-    freq = 45 + 65 * np.exp(-it * 4.0)
+    imp_samples = int(sr * 1.4)
+    it = np.linspace(0, 1.4, imp_samples)
+    freq = 48 + 55 * np.exp(-it * 5.0)
     phase = 2 * np.pi * np.cumsum(freq) / sr
-    impact_wave = (np.sin(phase) * np.exp(-it * 2.2) * 0.7 + np.random.normal(0, 0.4, imp_samples) * np.exp(-it * 18.0) * 0.4)
+    impact_wave = np.sin(phase) * np.exp(-it * 3.0) * 0.55
 
     for cue in impact_cues:
         if cue < total_duration:
             start_idx = int(cue * sr)
             end_idx = min(n_samples, start_idx + len(impact_wave))
             length = end_idx - start_idx
-            impact_layer[start_idx:end_idx] += impact_wave[:length] * 0.35
+            impact_layer[start_idx:end_idx] += impact_wave[:length] * 0.32
 
-    soundtrack = np.clip(ambient_layer + impact_layer, -0.95, 0.95)
+    soundtrack = np.clip(music_bed + impact_layer, -0.95, 0.95)
     soundtrack_int16 = np.int16(soundtrack * 32767)
 
     output_wav.parent.mkdir(parents=True, exist_ok=True)
@@ -284,14 +315,22 @@ def mix_voice_and_soundtrack(
     soundtrack_path: Path,
     output_audio: Path,
     ffmpeg_exe: str,
+    bass_boost: bool = False,
+    music_vol: float = 0.35,
 ) -> Path:
-    """Mixes voiceover narration with cinematic soundtrack using FFmpeg."""
+    """Mixes crisp (optionally bass-boosted) voiceover with background music."""
+    voice_chain = "[0:a]volume=1.18"
+    if bass_boost:
+        voice_chain += ",equalizer=f=95:width_type=h:width=85:g=6,bass=g=5:f=135,acompressor=threshold=-16dB:ratio=2.5"
+    voice_chain += "[v]"
+    filter_complex = f"{voice_chain};[1:a]volume={music_vol:.2f}[b];[v][b]amix=inputs=2:duration=first:dropout_transition=2[out]"
+
     cmd = [
         ffmpeg_exe,
         "-y",
         "-i", str(voice_path.resolve().as_posix()),
         "-i", str(soundtrack_path.resolve().as_posix()),
-        "-filter_complex", "[0:a]volume=1.0[v];[1:a]volume=0.9[b];[v][b]amix=inputs=2:duration=first:dropout_transition=2[out]",
+        "-filter_complex", filter_complex,
         "-map", "[out]",
         "-c:a", "aac",
         "-b:a", "192k",
@@ -306,25 +345,16 @@ def mix_voice_and_soundtrack(
 # ─── 4. AI SCRIPT GENERATION ─────────────────────────────────────────
 def generate_comic_script(story: str, character: str = "Comic Character") -> str:
     """Generate high-retention comic explanation script using Gemini."""
-    if not GEMINI_API_KEY or GEMINI_API_KEY == "your_gemini_api_key_here":
+    if not GEMINI_API_KEYS:
         return DOOM_DEMO_SCRIPT
 
-    from google import genai
-    from google.genai import errors as genai_errors
-
-    client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = MASTER_SCRIPT_PROMPT.format(story=story, character=character)
-
-    for model_name in ["gemini-3.5-flash", "gemini-3.5-flash-lite"]:
-        for attempt in range(1, 4):
-            try:
-                res = client.models.generate_content(model=model_name, contents=prompt)
-                script = res.text.strip()
-                return script
-            except Exception:
-                time.sleep(attempt * 3)
-
-    return DOOM_DEMO_SCRIPT
+    try:
+        res = generate_with_fallback(prompt)
+        return res.text.strip()
+    except Exception as e:
+        print(f"   ⚠️ Script generation fallback triggered ({e})")
+        return DOOM_DEMO_SCRIPT
 
 
 # ─── 5. VOICE SYNTHESIS & TIMED SUBTITLES ────────────────────────────
@@ -332,78 +362,70 @@ async def generate_narration_audio(
     script_text: str,
     output_audio: Path,
     output_srt: Path,
-    voice: str = "en-US-ChristopherNeural",
-    rate: str = "+12%",
+    voice: str = TTS_VOICE,
+    rate: str = TTS_RATE,
+    pitch: str = "+0Hz",
 ) -> tuple[Path, Path]:
-    """Generate voiceover audio and word-aligned SRT subtitles using Edge-TTS."""
-    print(f"🎤 Synthesizing narration with {voice} (rate: {rate})...")
-    comm = edge_tts.Communicate(script_text, voice=voice, rate=rate, boundary="WordBoundary")
-    submaker = edge_tts.SubMaker()
+    """Generate voiceover audio and word-aligned SRT subtitles using Edge-TTS with retry & fallback."""
+    voices_to_try = [voice]
+    for fallback in ("en-US-AndrewNeural", "en-US-BrianMultilingualNeural", "en-US-ChristopherNeural"):
+        if fallback not in voices_to_try:
+            voices_to_try.append(fallback)
 
     output_audio.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_audio, "wb") as f:
-        async for chunk in comm.stream():
-            if chunk["type"] == "audio":
-                f.write(chunk["data"])
-            elif chunk["type"] == "WordBoundary":
-                submaker.feed(chunk)
+    last_err = None
 
-    output_srt.write_text(submaker.get_srt(), encoding="utf-8")
-    return output_audio, output_srt
+    for v in voices_to_try:
+        for attempt in range(1, 4):
+            try:
+                print(f"🎤 Synthesizing narration with {v} (rate: {rate}, pitch: {pitch}, attempt {attempt})...")
+                comm = edge_tts.Communicate(script_text, voice=v, rate=rate, pitch=pitch, boundary="WordBoundary")
+                submaker = edge_tts.SubMaker()
+
+                audio_chunks = bytearray()
+                async for chunk in comm.stream():
+                    if chunk["type"] == "audio":
+                        audio_chunks.extend(chunk["data"])
+                    elif chunk["type"] == "WordBoundary":
+                        submaker.feed(chunk)
+
+                if not audio_chunks:
+                    raise RuntimeError("Edge-TTS returned empty audio stream")
+
+                output_audio.write_bytes(bytes(audio_chunks))
+                output_srt.write_text(submaker.get_srt(), encoding="utf-8")
+                return output_audio, output_srt
+            except Exception as e:
+                last_err = e
+                print(f"   ⚠️ Edge-TTS error ({v}, attempt {attempt}): {e}")
+                await asyncio.sleep(attempt * 2)
+
+    raise RuntimeError(f"Edge-TTS failed after all retries and fallback voices: {last_err}")
 
 
-# ─── 6. ASS SUBTITLE STYLER ──────────────────────────────────────────
-def _to_ass_time(ts: str) -> str:
-    ts = ts.replace(",", ".")
-    parts = ts.split(":")
-    h = int(parts[0])
-    m = parts[1]
-    s = f"{float(parts[2]):05.2f}"
-    return f"{h}:{m}:{s}"
-
-
-def create_ass_subtitles(srt_path: Path, ass_path: Path) -> Path:
-    """Format SRT into viral yellow-and-black ASS subtitles (lower third, 3 words/chunk)."""
-    content = srt_path.read_text(encoding="utf-8")
-    pattern = r"(\d{2}:\d{2}:\d{2}[,\.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,\.]\d{3})\s*\r?\n(.+?)(?=\r?\n\r?\n|\Z)"
-    matches = list(re.finditer(pattern, content, re.DOTALL))
-
-    entries = []
-    for m in matches:
-        start_str, end_str, text = m.groups()
-        clean = text.strip().replace("\r", "").replace("\n", " ")
-        if clean:
-            entries.append({"start": start_str, "end": end_str, "text": clean})
-
-    groups = []
-    for i in range(0, len(entries), SUBTITLE_WORDS_PER_GROUP):
-        chunk = entries[i : i + SUBTITLE_WORDS_PER_GROUP]
-        if chunk:
-            groups.append({
-                "start": _to_ass_time(chunk[0]["start"]),
-                "end": _to_ass_time(chunk[-1]["end"]),
-                "text": " ".join(c["text"] for c in chunk).upper(),
-            })
-
-    ass_content = f"""[Script Info]
-ScriptType: v4.00+
-PlayResX: {VIDEO_WIDTH}
-PlayResY: {VIDEO_HEIGHT}
-ScaledBorderAndShadow: yes
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{SUBTITLE_FONT_NAME},{SUBTITLE_FONT_SIZE},{SUBTITLE_PRIMARY_COLOR},&H000000FF,{SUBTITLE_OUTLINE_COLOR},&H80000000,-1,0,0,0,100,100,2,0,1,{SUBTITLE_OUTLINE_WIDTH},{SUBTITLE_SHADOW_DEPTH},2,40,40,{SUBTITLE_MARGIN_V},1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-"""
-    for g in groups:
-        ass_content += f"Dialogue: 0,{g['start']},{g['end']},Default,,0,0,0,,{g['text']}\n"
-
-    ass_path.parent.mkdir(parents=True, exist_ok=True)
-    ass_path.write_text(ass_content, encoding="utf-8")
-    return ass_path
+def _synthesize_and_measure(
+    script_text: str,
+    voice_audio: Path,
+    srt_path: Path,
+    voice: str = TTS_VOICE,
+    rate: str = TTS_RATE,
+    pitch: str = "+0Hz",
+) -> float:
+    """Synthesize narration audio + SRT and return exact duration in seconds."""
+    asyncio.run(
+        generate_narration_audio(
+            script_text=script_text,
+            output_audio=voice_audio,
+            output_srt=srt_path,
+            voice=voice,
+            rate=rate,
+            pitch=pitch,
+        )
+    )
+    audio_clip = AudioFileClip(str(voice_audio))
+    dur = audio_clip.duration
+    audio_clip.close()
+    return dur
 
 
 # ─── 7. MASTER COMIC PIPELINE ────────────────────────────────────────
@@ -413,6 +435,12 @@ def run_comic_pipeline(
     character: str = "Comic Character",
     script_path: Path | None = None,
     panels_dir: Path | None = None,
+    voice: str = TTS_VOICE,
+    rate: str = TTS_RATE,
+    pitch: str = "+0Hz",
+    bass_boost: bool = False,
+    style: str = "comics_explained",
+    title_hook: str | None = None,
 ) -> Path:
     """Executes the complete master comic video generation workflow."""
     print("=" * 65)
@@ -425,40 +453,41 @@ def run_comic_pipeline(
     formatted_scenes_dir = project_dir / "formatted_scenes"
     formatted_scenes_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Resolve Script
+    # 1. Resolve Script & Voiceover (skip redundant pre-TTS if fresh auto-analysis will generate script)
     script_file = project_dir / "script.txt"
-    if script_path and script_path.exists():
-        script_text = script_path.read_text(encoding="utf-8").strip()
-    elif script_file.exists():
-        script_text = script_file.read_text(encoding="utf-8").strip()
-    elif story:
-        print(f"📝 Generating script for: {story}")
-        script_text = generate_comic_script(story, character)
-        script_file.write_text(script_text, encoding="utf-8")
-    else:
-        print("ℹ️ Using Master Reference Script (Doctor Doom vs Thanos).")
-        script_text = DOOM_DEMO_SCRIPT
-        script_file.write_text(script_text, encoding="utf-8")
-
-    # 2. Voiceover & Word Alignment
     voice_audio = project_dir / "narration.mp3"
     srt_path = project_dir / "narration.srt"
-    asyncio.run(
-        generate_narration_audio(
-            script_text=script_text,
-            output_audio=voice_audio,
-            output_srt=srt_path,
-        )
+    analysis_cache = project_dir / "auto_analysis.json"
+    is_doom = project_name.lower() in ["doctor_doom_rips_thanos_spine", "doctor_doom_vs_thanos"]
+    will_auto_generate_script = (
+        not is_doom
+        and panels_dir is not None
+        and panels_dir.exists()
+        and bool(story)
+        and not (script_path and script_path.exists())
+        and not script_file.exists()
+        and not analysis_cache.exists()
     )
 
-    audio_clip = AudioFileClip(str(voice_audio))
-    total_dur = audio_clip.duration
-    audio_clip.close()
-    print(f"⏱️ Audio Duration: {total_dur:.2f}s")
+    total_dur = 53.0
+    if not will_auto_generate_script:
+        if script_path and script_path.exists():
+            script_text = script_path.read_text(encoding="utf-8").strip()
+        elif script_file.exists():
+            script_text = script_file.read_text(encoding="utf-8").strip()
+        elif story:
+            print(f"📝 Generating script for: {story}")
+            script_text = generate_comic_script(story, character)
+            script_file.write_text(script_text, encoding="utf-8")
+        else:
+            print("ℹ️ Using Master Reference Script (Doctor Doom vs Thanos).")
+            script_text = DOOM_DEMO_SCRIPT
+            script_file.write_text(script_text, encoding="utf-8")
+
+        total_dur = _synthesize_and_measure(script_text, voice_audio, srt_path, voice=voice, rate=rate, pitch=pitch)
+        print(f"⏱️ Audio Duration: {total_dur:.2f}s")
 
     # 3. Resolve Panels & Generate Camera Motion Clips
-    is_doom = project_name.lower() in ["doctor_doom_rips_thanos_spine", "doctor_doom_vs_thanos"]
-
     motion_clips_dir = project_dir / "motion_clips"
 
     if is_doom:
@@ -488,27 +517,17 @@ def run_comic_pipeline(
             if cached.get("script") and not script_path:
                 ai_script = cached["script"]
                 word_count = len(ai_script.split())
-                if 100 <= word_count <= 180:
+                if 150 <= word_count <= 215 or not voice_audio.exists():
                     script_text = ai_script
                     script_file.write_text(script_text, encoding="utf-8")
-                    # Re-generate voice with AI script
-                    asyncio.run(
-                        generate_narration_audio(
-                            script_text=script_text,
-                            output_audio=voice_audio,
-                            output_srt=srt_path,
-                        )
-                    )
-                    audio_clip = AudioFileClip(str(voice_audio))
-                    total_dur = audio_clip.duration
-                    audio_clip.close()
+                    total_dur = _synthesize_and_measure(script_text, voice_audio, srt_path, voice=voice, rate=rate, pitch=pitch)
                     print(f"   ⏱️ Updated audio duration: {total_dur:.2f}s")
         else:
             # Run fresh analysis
             analysis_result = auto_analyze_comic(
                 pages_dir=panels_dir,
                 story_context=story,
-                num_beats=7,
+                num_beats=10,
             )
             traversal_beats = analysis_result["traversal_beats"]
 
@@ -516,20 +535,10 @@ def run_comic_pipeline(
             if not script_path and analysis_result.get("script"):
                 ai_script = analysis_result["script"]
                 word_count = len(ai_script.split())
-                if 100 <= word_count <= 180:
+                if 150 <= word_count <= 215 or not voice_audio.exists():
                     script_text = ai_script
                     script_file.write_text(script_text, encoding="utf-8")
-                    # Re-generate voice with AI script
-                    asyncio.run(
-                        generate_narration_audio(
-                            script_text=script_text,
-                            output_audio=voice_audio,
-                            output_srt=srt_path,
-                        )
-                    )
-                    audio_clip = AudioFileClip(str(voice_audio))
-                    total_dur = audio_clip.duration
-                    audio_clip.close()
+                    total_dur = _synthesize_and_measure(script_text, voice_audio, srt_path, voice=voice, rate=rate, pitch=pitch)
                     print(f"   ⏱️ Updated audio duration: {total_dur:.2f}s")
 
             # Cache the analysis for re-runs
@@ -542,25 +551,32 @@ def run_comic_pipeline(
                 json.dump(cache_data, f, indent=2)
             print(f"   💾 Analysis cached to {analysis_cache.name}")
 
-        # Render traversal clips
-        # First, normalize beat durations to match the audio length
+        # Render traversal clips (pad non-final clips by TRANSITION_DUR for smooth xfade overlap)
+        transition_dur = 0.14
         beat_total = sum(b["dur"] for b in traversal_beats)
-        if abs(beat_total - total_dur) > 2.0:
+        if abs(beat_total - total_dur) > 0.5:
             print(f"   ⚡ Normalizing beat durations: {beat_total:.1f}s → {total_dur:.1f}s")
             scale = total_dur / beat_total
             for b in traversal_beats:
                 b["dur"] = round(b["dur"] * scale, 2)
-            # Fix rounding error on last beat
             adjusted = sum(b["dur"] for b in traversal_beats)
             traversal_beats[-1]["dur"] = round(traversal_beats[-1]["dur"] + (total_dur - adjusted), 2)
 
-        print("🎥 CINEMATIC TRAVERSAL — rendering auto-analyzed beats")
+        durations = [b["dur"] for b in traversal_beats]
+        render_beats = []
+        for idx, b in enumerate(traversal_beats):
+            b_copy = dict(b)
+            if idx < len(traversal_beats) - 1:
+                b_copy["dur"] = round(b["dur"] + transition_dur, 2)
+            render_beats.append(b_copy)
+
+        print(f"🎥 CINEMATIC TRAVERSAL — rendering auto-analyzed beats (style={style})")
         motion_clips = extract_and_render_traversal_shots(
-            beats=traversal_beats,
+            beats=render_beats,
             output_dir=motion_clips_dir,
             ffmpeg_exe=ffmpeg_exe,
+            peak_style=(style == "peak"),
         )
-        durations = [b["dur"] for b in traversal_beats]
 
     elif panels_dir and panels_dir.exists():
         # ── FALLBACK: Raw panels → cover crop + generic zoompan ───────
@@ -592,50 +608,97 @@ def run_comic_pipeline(
     else:
         raise FileNotFoundError("No comic panels directory provided! Use --panels <dir>")
 
-    # 4. Sound Design (Tension Drone + Action Impacts)
+    # 4. Sound Design (Phonk 808 Edit or Clean Synth Pulse + Action Impacts)
     soundtrack_wav = project_dir / "soundtrack.wav"
     if "doom" in project_name.lower() and is_doom:
         impact_cues = [40.5, 46.0, 49.5]
     else:
-        # Auto-compute impact cues at ~70%, 80%, 90% of total duration
-        # These align with the conflict/climax beats in any story
-        impact_cues = [total_dur * 0.68, total_dur * 0.80, total_dur * 0.90]
-    build_cinematic_soundtrack(total_dur, impact_cues, soundtrack_wav)
+        impact_cues = [total_dur * 0.25, total_dur * 0.50, total_dur * 0.72, total_dur * 0.86]
+    sound_mode = "phonk" if style == "peak" else "pulse"
+    build_cinematic_soundtrack(total_dur, impact_cues, soundtrack_wav, mode=sound_mode)
 
     final_audio = project_dir / "final_mixed_audio.aac"
-    mix_voice_and_soundtrack(voice_audio, soundtrack_wav, final_audio, ffmpeg_exe)
-    print(f"🔊 Sound design mixed successfully: {final_audio.name}")
+    mix_voice_and_soundtrack(
+        voice_audio, soundtrack_wav, final_audio, ffmpeg_exe,
+        bass_boost=bass_boost,
+        music_vol=(0.45 if style == "peak" else 0.35),
+    )
+    print(f"🔊 Sound design mixed successfully ({sound_mode}, bass_boost={bass_boost}): {final_audio.name}")
 
-    # 7. Subtitles & Master FFmpeg Compositing
+    # 7. Subtitles & Master FFmpeg Compositing (snappy slide/flash transitions + burned ASS)
     ass_path = project_dir / "subtitles.ass"
-    create_ass_subtitles(srt_path, ass_path)
-
-    concat_txt = project_dir / "motion_clips_concat.txt"
-    lines = [f"file '{c.resolve().as_posix()}'" for c in motion_clips]
-    concat_txt.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    create_ass_subtitles(srt_path, ass_path, title_hook=title_hook)
 
     output_path = OUTPUT_DIR / f"{project_name}.mp4"
     rel_ass = ass_path.relative_to(BASE_DIR).as_posix()
-    rel_concat = concat_txt.relative_to(BASE_DIR).as_posix()
 
-    print(f"🎬 Compiling Master Short with burned ASS subtitles: {output_path.name}...")
-    cmd = [
-        ffmpeg_exe,
-        "-y",
-        "-f", "concat",
-        "-safe", "0",
-        "-i", rel_concat,
-        "-i", str(final_audio.resolve().as_posix()),
-        "-vf", f"fps={FPS},ass=filename={rel_ass}",
-        "-c:v", "libx264",
-        "-preset", "veryfast",
-        "-c:a", "aac",
-        "-b:a", "192k",
-        "-pix_fmt", "yuv420p",
-        "-r", str(FPS),
-        "-shortest",
-        str(output_path.resolve().as_posix()),
-    ]
+    print(f"🎬 Compiling Master Short with transitions & subtitles: {output_path.name}...")
+
+    if len(motion_clips) > 1 and not is_doom and len(durations) == len(motion_clips):
+        transition_dur = 0.14
+        if style == "peak":
+            transitions = ["fadewhite", "slideleft", "fadewhite", "slideright", "zoomin"]
+        else:
+            transitions = ["slideleft", "slideright", "fade", "slideleft", "fade"]
+        cmd = [ffmpeg_exe, "-y"]
+        for c in motion_clips:
+            cmd.extend(["-i", str(c.resolve().as_posix())])
+        audio_idx = len(motion_clips)
+        cmd.extend(["-i", str(final_audio.resolve().as_posix())])
+
+        fc_parts = []
+        for idx in range(len(motion_clips)):
+            fc_parts.append(f"[{idx}:v]fps={FPS},settb=AVTB,format=yuv420p[v{idx}]")
+
+        prev_label = "v0"
+        offset = 0.0
+        for idx in range(len(motion_clips) - 1):
+            offset += durations[idx]
+            trans = transitions[idx % len(transitions)]
+            out_label = f"xf{idx}"
+            fc_parts.append(
+                f"[{prev_label}][v{idx+1}]xfade=transition={trans}:duration={transition_dur:.2f}:offset={offset:.2f}[{out_label}]"
+            )
+            prev_label = out_label
+
+        fc_parts.append(f"[{prev_label}]ass=filename={rel_ass}[vout]")
+        filter_complex = ";".join(fc_parts)
+
+        cmd.extend([
+            "-filter_complex", filter_complex,
+            "-map", "[vout]",
+            "-map", f"{audio_idx}:a",
+            "-c:v", "libx264",
+            "-preset", "veryfast",
+            "-c:a", "aac",
+            "-b:a", "192k",
+            "-pix_fmt", "yuv420p",
+            "-r", str(FPS),
+            "-shortest",
+            str(output_path.resolve().as_posix()),
+        ])
+    else:
+        concat_txt = project_dir / "motion_clips_concat.txt"
+        lines = [f"file '{c.resolve().as_posix()}'" for c in motion_clips]
+        concat_txt.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        rel_concat = concat_txt.relative_to(BASE_DIR).as_posix()
+        cmd = [
+            ffmpeg_exe,
+            "-y",
+            "-f", "concat",
+            "-safe", "0",
+            "-i", rel_concat,
+            "-i", str(final_audio.resolve().as_posix()),
+            "-vf", f"fps={FPS},ass=filename={rel_ass}",
+            "-c:v", "libx264",
+            "-preset", "veryfast",
+            "-c:a", "aac",
+            "-b:a", "192k",
+            "-pix_fmt", "yuv420p",
+            "-r", str(FPS),
+            "-shortest",
+            str(output_path.resolve().as_posix()),
+        ]
 
     t0 = time.time()
     res = subprocess.run(cmd, cwd=str(BASE_DIR), capture_output=True, text=True)
@@ -657,6 +720,12 @@ def main():
     parser.add_argument("--character", type=str, default="Comic Character", help="Featured character")
     parser.add_argument("--script", type=Path, help="Path to custom script.txt")
     parser.add_argument("--panels", type=Path, help="Path to folder containing raw comic panel images")
+    parser.add_argument("--voice", type=str, default=TTS_VOICE, help="Edge-TTS voice name")
+    parser.add_argument("--rate", type=str, default=TTS_RATE, help="Edge-TTS speech rate (e.g. +28%%)")
+    parser.add_argument("--pitch", type=str, default="+0Hz", help="Edge-TTS pitch shift (e.g. -10Hz for deeper bass voice)")
+    parser.add_argument("--bass", action="store_true", help="Apply warm chest-bass EQ boost to voiceover")
+    parser.add_argument("--style", type=str, default="comics_explained", choices=["comics_explained", "peak"], help="Edit style preset")
+    parser.add_argument("--title", type=str, default=None, help="Optional opening title hook overlay (first 2.6s)")
 
     args = parser.parse_args()
 
@@ -668,6 +737,12 @@ def main():
         character=args.character,
         script_path=args.script,
         panels_dir=panels_path,
+        voice=args.voice,
+        rate=args.rate,
+        pitch=args.pitch,
+        bass_boost=args.bass,
+        style=args.style,
+        title_hook=args.title,
     )
 
 

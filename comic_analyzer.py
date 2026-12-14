@@ -19,54 +19,19 @@ from pathlib import Path
 from PIL import Image
 from typing import Optional
 
-from config import GEMINI_API_KEY
+from gemini_client import GEMINI_MODELS, get_active_client, generate_with_fallback
 
 
 # ─── GEMINI CLIENT ───────────────────────────────────────────────────
 
-# Model fallback chain — tries each in order until one works
-GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
-
 
 def _get_client():
-    from google import genai
-    return genai.Client(api_key=GEMINI_API_KEY)
+    return get_active_client()
 
 
 def _call_gemini(client, contents, model: str = None, max_rounds: int = 3):
-    """Call Gemini with automatic model fallback and exponential backoff.
-    
-    Tries each model in GEMINI_MODELS. If all fail with 503, waits with
-    exponential backoff and retries the full chain up to max_rounds times.
-    """
-    models_to_try = [model] if model else GEMINI_MODELS
-
-    last_error = None
-    for round_num in range(max_rounds):
-        if round_num > 0:
-            wait = min(10 * (2 ** (round_num - 1)), 60)  # 10s, 20s, 40s, max 60s
-            print(f"      ⏳ All models busy, waiting {wait}s before retry round {round_num + 1}...")
-            time.sleep(wait)
-
-        for m in models_to_try:
-            try:
-                response = client.models.generate_content(model=m, contents=contents)
-                return response
-            except Exception as e:
-                last_error = e
-                err_str = str(e)
-                if "503" in err_str or "UNAVAILABLE" in err_str:
-                    time.sleep(2)  # Brief pause between model switches
-                    continue
-                elif "404" in err_str or "NOT_FOUND" in err_str:
-                    continue
-                elif "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    time.sleep(5)
-                    continue
-                else:
-                    raise
-
-    raise last_error  # All rounds exhausted
+    """Call Gemini with automatic API key rotation and model fallback."""
+    return generate_with_fallback(contents, model=model, max_rounds=max_rounds)
 
 
 def _encode_image_for_gemini(image_path: Path) -> dict:
@@ -173,6 +138,8 @@ def analyze_comic_page(
             if attempt < 3:
                 time.sleep(attempt * 2)
         except Exception as e:
+            if "configured Gemini API key" in str(e):
+                raise
             print(f"   ⚠️ API error (attempt {attempt}): {e}")
             if attempt < 3:
                 time.sleep(attempt * 3)
@@ -233,119 +200,93 @@ def analyze_all_pages(
 
 def compute_page_strips(page: dict) -> list[dict]:
     """
-    Divide a comic page into 2-4 horizontal strips for the camera to traverse.
-    
-    Strategy: Split the page at natural "gutter" positions (horizontal gaps
-    between panels). Each strip shows a complete section of the page with
-    full visual compositions — no cutting through panel content.
-    
-    For pages with few panels, creates 2 strips (top/bottom halves).
-    For pages with many panels, creates 3-4 strips.
+    Divide a comic page into crisp, non-blurry regions for camera traversal:
+    - Keeps every horizontal strip at least ~52% of page width tall (ratio <= ~1.9)
+      so scaling to 9:16 never over-zooms thin blurry slices.
+    - Adds a full-page option on tall pages for vertical pans / pull-backs.
     """
     panels = page.get("panels", [])
     pw = page["page_width"]
     ph = page["page_height"]
-    
-    MIN_STRIP_H = 300  # Minimum strip height
-    
+
+    # Minimum height ensures aspect ratio <= ~1.92 (crisp artwork, smooth pan speed)
+    min_strip_h = max(480, int(pw * 0.52))
+
     if not panels or len(panels) <= 1:
-        # Single panel or no panels — just use full page, maybe split in half
-        if ph > MIN_STRIP_H * 2.5:
+        if ph >= min_strip_h * 2:
             mid = ph // 2
-            return [
-                _make_strip(panels, pw, 0, mid + 30, page),
-                _make_strip(panels, pw, mid - 30, ph, page),
+            strips = [
+                _make_strip(panels, pw, 0, max(min_strip_h, mid + 60), page),
+                _make_strip(panels, pw, min(ph - min_strip_h, mid - 60), ph, page),
             ]
+            if ph / pw > 1.1:
+                strips.append(_make_strip(panels, pw, 0, ph, page))
+            return strips
         return [_make_strip(panels, pw, 0, ph, page)]
-    
-    # Determine how many strips to create based on page height and panel count
-    num_strips = min(4, max(2, len(panels) // 2 + 1))
-    if ph < MIN_STRIP_H * 2:
-        num_strips = 1
-    elif ph < MIN_STRIP_H * 3:
-        num_strips = 2
-    
-    # Find natural "gutter" y-positions — the horizontal gaps between panels
-    # Build a coverage map: for each y, how many panels cover it
-    # Gutters are y-positions with MINIMUM panel coverage
-    
-    # Collect all panel y-boundaries
-    y_boundaries = []
-    for p in panels:
-        y_boundaries.append(p["bbox"][1])  # top
-        y_boundaries.append(p["bbox"][3])  # bottom
-    y_boundaries = sorted(set(y_boundaries))
-    
-    # Find candidate split points (between adjacent boundaries)
-    # Score each by how many panels it cuts through
+
+    # Determine strip count while respecting min_strip_h
+    max_possible = max(1, ph // min_strip_h)
+    num_strips = min(3, max_possible)
+    if num_strips <= 1:
+        return [_make_strip(panels, pw, 0, ph, page)]
+
+    # Find natural gutter y-positions between panels
+    y_boundaries = sorted(set(
+        y for p in panels for y in (p["bbox"][1], p["bbox"][3])
+    ))
+
     split_candidates = []
     for i in range(len(y_boundaries) - 1):
         y_mid = (y_boundaries[i] + y_boundaries[i + 1]) // 2
-        # Only consider split points that aren't too close to edges
-        if y_mid < MIN_STRIP_H or y_mid > ph - MIN_STRIP_H:
+        if y_mid < min_strip_h * 0.8 or y_mid > ph - min_strip_h * 0.8:
             continue
-        # Count panels that this y-line cuts through
-        cuts = 0
-        for p in panels:
-            py1, py2 = p["bbox"][1], p["bbox"][3]
-            if py1 < y_mid < py2:
-                cuts += 1
-        # Prefer splits at actual boundaries (between panels)
+        cuts = sum(1 for p in panels if p["bbox"][1] < y_mid < p["bbox"][3])
         gap_size = y_boundaries[i + 1] - y_boundaries[i]
         split_candidates.append({
             "y": y_mid,
             "cuts": cuts,
             "gap_size": gap_size,
-            "score": -cuts * 1000 + gap_size,  # Prefer fewer cuts, larger gaps
+            "score": -cuts * 1000 + gap_size,
         })
-    
-    # Sort by score (best splits first)
+
     split_candidates.sort(key=lambda s: s["score"], reverse=True)
-    
-    # Pick the best (num_strips - 1) split points
+
     num_splits = num_strips - 1
     chosen_splits = []
     for cand in split_candidates:
-        # Ensure minimum distance from other chosen splits
-        too_close = False
-        for chosen_y in chosen_splits:
-            if abs(cand["y"] - chosen_y) < MIN_STRIP_H:
-                too_close = True
-                break
-        if not too_close:
+        if all(abs(cand["y"] - cy) >= min_strip_h * 0.75 for cy in chosen_splits):
             chosen_splits.append(cand["y"])
             if len(chosen_splits) >= num_splits:
                 break
-    
-    # If we couldn't find enough good splits, use equal division
+
     if len(chosen_splits) < num_splits:
         step = ph // (num_splits + 1)
         chosen_splits = [step * (i + 1) for i in range(num_splits)]
-    
+
     chosen_splits.sort()
-    
-    # Build strips from split points
     strip_boundaries = [0] + chosen_splits + [ph]
     strips = []
     for i in range(len(strip_boundaries) - 1):
         y1 = strip_boundaries[i]
         y2 = strip_boundaries[i + 1]
-        
-        # Add small overlap between strips (20px)
-        if i > 0:
-            y1 = max(0, y1 - 20)
-        if i < len(strip_boundaries) - 2:
-            y2 = min(ph, y2 + 20)
-        
-        # Find panels that belong to this strip (center within strip)
-        strip_panels = []
-        for p in panels:
-            panel_cy = (p["bbox"][1] + p["bbox"][3]) / 2
-            if y1 <= panel_cy <= y2:
-                strip_panels.append(p)
-        
+
+        # Expand short strips symmetrically around their center up to min_strip_h
+        if (y2 - y1) < min_strip_h:
+            cy = (y1 + y2) // 2
+            y1 = max(0, cy - min_strip_h // 2)
+            y2 = min(ph, y1 + min_strip_h)
+            y1 = max(0, y2 - min_strip_h)
+
+        strip_panels = [
+            p for p in panels
+            if y1 <= (p["bbox"][1] + p["bbox"][3]) / 2 <= y2
+        ]
         strips.append(_make_strip(strip_panels, pw, y1, y2, page))
-    
+
+    # Also add a full-page vertical-pan / establishing candidate if page is portrait
+    if ph / pw > 1.15 and len(strips) >= 2:
+        strips.append(_make_strip(panels, pw, 0, ph, page))
+
     return strips
 
 
@@ -403,9 +344,9 @@ def compute_all_strips(all_pages: list[dict]) -> list[dict]:
 
 # ─── PHASE 2: SELECT BEST SCENES (STRIP-BASED) ──────────────────────
 
-SCENE_SELECTION_PROMPT = """You are a cinematic comic video director creating a 55-59 second YouTube Short.
+SCENE_SELECTION_PROMPT = """You are a fast-paced viral comic YouTube Shorts editor (like Comics Explained #Shorts).
 
-I have pre-computed HORIZONTAL STRIPS from comic pages. Each strip follows actual panel boundaries and spans the full page width. Your job: pick {num_beats} strips and arrange them into a compelling narrative.
+I have pre-computed panel-aware regions from comic pages. Pick {num_beats} shots (keeping them kinetic: 3.5 to 6.5 seconds per shot) arranged in chronological story order.
 
 AVAILABLE STRIPS:
 {strips_json}
@@ -413,35 +354,29 @@ AVAILABLE STRIPS:
 STORY CONTEXT: {story_context}
 
 RULES:
-1. Follow this CHRONOLOGICAL narrative arc from the comic pages:
-   - HOOK (5-7s): An establishing shot that sets the scene — wide or dramatic, NOT the climax
-   - CONTEXT (8-10s): Setup — introduce the conflict, characters arriving
-   - DEVELOPMENT (8-10s): Escalation — dialogue, tension building
-   - CONFLICT (7-9s): Turning point — the challenge or fatal mistake
-   - TURNING POINT (7-9s): The moment before everything changes
-   - CLIMAX (7-9s): Peak action — the brutal/epic payoff
-   - CONCLUSION (10-12s): The aftermath or final iconic image — LONGEST shot
-2. Pick strips with HIGH intensity scores and clear action/emotion/dialogue
-3. Use strips from DIFFERENT pages to tell the full story
-4. NEVER use the same strip_id more than ONCE. Each shot must show DIFFERENT content.
-5. For camera motion — USE VARIETY, do NOT repeat the same motion 3+ times:
-   - "hpan" — Pans left-to-right across the strip (for wide strips with action/multiple characters)
-   - "hpan_reverse" — right-to-left (use 1-2 times for visual variety)
-   - "push_in" — dramatic zoom into center (for splash panels, close-ups, or final dramatic moments. ONLY for strips with height >= 400px)
-   - "pull_back" — zoom out reveal (for establishing shots, context, or wide reveals)
-   - Use at LEAST 3 different motion types across all beats
-6. Duration: Total of all beat durations MUST be EXACTLY 59.0 seconds. Distribute as above.
-7. The CONCLUSION (last beat) should be the LONGEST duration (10-12s) and show the most iconic/climactic artwork.
-8. The HOOK (first beat) should use "pull_back" or "push_in" for dramatic effect.
-9. The CLIMAX beat should show the peak action moment.
+1. Keep the pacing fast and kinetic (each shot 3.5s–6.5s, totaling EXACTLY 53.0 seconds):
+   - HOOK (3.5-4.5s): Punchy, high-energy opening visual
+   - CONTEXT & ESCALATION (4.0-5.5s each): Characters arriving, standoff, building tension
+   - CONFRONTATION & TURNING POINT (4.0-5.5s each): Key dialogue / arrogance / challenge
+   - CLIMAX & CONCLUSION (5.0-6.5s each): Peak action payoff and iconic aftermath
+2. Follow chronological comic order (early pages → later pages).
+3. Avoid using the exact same strip_id back-to-back; use all distinct strips before repeating any if fewer strips exist than beats.
+4. Vary camera motions — NEVER repeat the same motion consecutively:
+   - "hpan" — Smooth brisk left-to-right sweep across wide strips
+   - "hpan_reverse" — Smooth brisk right-to-left sweep across wide strips
+   - "vpan" — Smooth top-to-bottom glide across tall/full-page strips
+   - "push_in" — Brisk zoom-in for close-ups, tension, or climax
+   - "pull_back" — Brisk zoom-out reveal for establishing/aftermath shots
+   - Use at least 3 different motion types across the video.
+5. Duration: Total of all beat durations MUST equal 53.0 seconds.
 
 Return ONLY valid JSON:
 {{
   "beats": [
     {{
-      "strip_id": "p0_s1",
+      "strip_id": "p0_s0",
       "motion": "hpan",
-      "duration": 7.5,
+      "duration": 4.5,
       "narrative_role": "hook",
       "description": "What this shot shows and why it hooks the viewer"
     }}
@@ -453,7 +388,7 @@ Return ONLY valid JSON:
 def select_story_beats(
     all_pages: list[dict],
     story_context: str,
-    num_beats: int = 7,
+    num_beats: int = 10,
     model: str = None,
     all_strips: list[dict] = None,
 ) -> dict:
@@ -543,15 +478,15 @@ def select_story_beats(
                     beat["_strip"] = s
                     print(f"   ⚠️ Unknown strip_id '{sid}', using fallback")
 
-            # Normalize durations to total exactly 59.0s
+            # Normalize durations to total ~53.0s
+            target_total = 53.0
             total_dur = sum(b["duration"] for b in beats)
-            if abs(total_dur - 59.0) > 1.0:
-                scale = 59.0 / total_dur
+            if abs(total_dur - target_total) > 1.0:
+                scale = target_total / total_dur
                 for b in beats:
                     b["duration"] = round(b["duration"] * scale, 2)
-                # Adjust last beat to absorb rounding error
                 adjusted_total = sum(b["duration"] for b in beats)
-                beats[-1]["duration"] = round(beats[-1]["duration"] + (59.0 - adjusted_total), 2)
+                beats[-1]["duration"] = round(beats[-1]["duration"] + (target_total - adjusted_total), 2)
 
             return result
 
@@ -569,7 +504,7 @@ def select_story_beats(
 
 # ─── PHASE 3: GENERATE NARRATION SCRIPT ─────────────────────────────
 
-NARRATION_PROMPT = """You are an expert comic-book storyteller for YouTube Shorts. Write a HIGH-RETENTION narration script based on this story and visual breakdown.
+NARRATION_PROMPT = """You are a fast-paced, fluent comic-book storyteller for YouTube Shorts (like Comics Explained #Shorts). Write a smooth, energetic narration script based on this story and visual breakdown.
 
 STORY CONTEXT: {story_context}
 
@@ -577,14 +512,12 @@ SHOT-BY-SHOT VISUAL BREAKDOWN:
 {beats_description}
 
 STRICT RULES:
-1. Script MUST be EXACTLY between 135 and 145 words. COUNT CAREFULLY. At +12% speech speed, 140 words = 58.5 seconds.
-2. Follow the narrative arc: HOOK → CONTEXT → DEVELOPMENT → CONFLICT → CLIMAX → CONCLUSION
-3. Sound like a passionate comic enthusiast explaining an unbelievable moment to a friend.
-4. Include dramatic pauses with "..." for tension.
-5. Reference specific character names and actions visible in the panels.
-6. End with a chilling, memorable final line or character quote.
-7. Return ONLY the spoken narration text. No stage directions, timestamps, or brackets.
-8. The opening line MUST be a shocking hook that makes viewers stop scrolling (e.g. "In the entire history of Marvel Comics..." or "This is the single most terrifying moment...").
+1. Script MUST be between 170 and 195 words. COUNT CAREFULLY. At +22% speech speed, ~180 words hits ~51-53 seconds cleanly.
+2. Style & Tone: Smooth, fast-paced, conversational, and effortless — like an enthusiastic comic creator explaining an insane moment to viewers ("So...", "Check this out.", "As most of you know...", "Following that...").
+3. Keep flow continuous and fluent — avoid choppy pauses, ellipses ("..."), or stiff dramatic textbook phrasing.
+4. Follow the chronological story beats: quick punchy hook -> setup -> escalation -> clash -> brutal payoff -> crisp closer + brief follow CTA (e.g., "Make sure you follow for more.").
+5. Reference specific character names, dialogue, and visual actions accurately.
+6. Return ONLY the spoken narration text. No stage directions, timestamps, or brackets.
 
 WRITE THE SCRIPT NOW:"""
 
@@ -622,14 +555,14 @@ def generate_narration(
             word_count = len(script.split())
             print(f"   📝 Script generated: {word_count} words")
             
-            # Validate word count — must be 125-155 words for proper audio timing
-            if word_count < 125:
-                print(f"   ⚠️ Script too short ({word_count} words < 125), retrying...")
+            # Validate word count — 155-210 words for ~50-55s at +22% fluent pacing
+            if word_count < 155:
+                print(f"   ⚠️ Script too short ({word_count} words < 155), retrying...")
                 if attempt < 5:
                     time.sleep(attempt * 2)
                     continue
-            elif word_count > 160:
-                print(f"   ⚠️ Script too long ({word_count} words > 160), retrying...")
+            elif word_count > 215:
+                print(f"   ⚠️ Script too long ({word_count} words > 215), retrying...")
                 if attempt < 5:
                     time.sleep(attempt * 2)
                     continue
@@ -662,25 +595,23 @@ def build_universal_beats(
     - Use variety of motions (not all hpan)
     - Total duration ~59 seconds
     """
-    MIN_STRIP_H = 300  # Minimum strip height — prevents over-zoomed thin strips
-    MAX_STRIP_H_FOR_HPAN = 800  # Above this, strips are too tall for hpan (use push_in/vpan)
     beats = selected["beats"]
     traversal_beats = []
 
     # Track motion usage for enforcing variety
     motion_counts = {}
+    prev_motion = None
 
     for i, beat in enumerate(beats):
         page_idx = beat["page_index"]
-        # Clamp page_index to valid range
         if page_idx < 0 or page_idx >= len(all_pages):
             print(f"   ⚠️ Beat {i+1}: page_index {page_idx} out of range, clamping to 0")
             page_idx = 0
         page = all_pages[page_idx]
         source_path = page["source_path"]
         pw, ph = page["page_width"], page["page_height"]
-        
-        # Get bbox from resolved strip or beat
+        min_strip_h = max(480, int(pw * 0.52))
+
         bbox = beat.get("bbox", [0, 0, pw, ph])
         x1, y1, x2, y2 = bbox
 
@@ -688,17 +619,15 @@ def build_universal_beats(
         x1 = 0
         x2 = pw
 
-        # Clamp y coordinates
-        y1 = max(0, min(y1, ph - MIN_STRIP_H))
-        y2 = max(y1 + MIN_STRIP_H, min(y2, ph))
+        y1 = max(0, min(y1, ph - min_strip_h))
+        y2 = max(y1 + min_strip_h, min(y2, ph))
 
-        # Ensure minimum strip height
         strip_h = y2 - y1
-        if strip_h < MIN_STRIP_H:
+        if strip_h < min_strip_h:
             cy = (y1 + y2) // 2
-            y1 = max(0, cy - MIN_STRIP_H // 2)
-            y2 = min(ph, y1 + MIN_STRIP_H)
-            y1 = max(0, y2 - MIN_STRIP_H)
+            y1 = max(0, cy - min_strip_h // 2)
+            y2 = min(ph, y1 + min_strip_h)
+            y1 = max(0, y2 - min_strip_h)
             print(f"   🔧 Beat {i+1}: strip too short ({strip_h}px) → expanded to y=[{y1},{y2}] ({y2-y1}px)")
 
         # ── AUTO-CORRECT CAMERA MOTION (with variety enforcement) ──
@@ -708,38 +637,34 @@ def build_universal_beats(
 
         motion = beat.get("motion", "hpan")
 
-        # Geometric constraints — override impossible motions
-        if strip_ratio > 1.8:
-            # Very wide — hpan is the ONLY good choice (push_in zooms into borders)
+        if strip_ratio > 1.85:
             if motion not in ("hpan", "hpan_reverse"):
                 motion = "hpan"
         elif strip_ratio > 0.85:
-            # Moderately wide — hpan or push_in both work
             if motion not in ("hpan", "hpan_reverse", "push_in", "pull_back"):
                 motion = "hpan"
         elif strip_ratio > 0.5:
-            # Near square — push_in/pull_back preferred
-            if motion not in ("push_in", "pull_back", "hpan", "hpan_reverse"):
-                motion = "push_in"
+            if motion not in ("vpan", "vpan_reverse", "push_in", "pull_back"):
+                motion = "vpan"
         else:
-            # Very tall — vpan
             if motion not in ("vpan", "vpan_reverse", "push_in"):
                 motion = "vpan"
 
-        # Variety enforcement: don't let any single motion dominate (>= 4 uses)
+        # Avoid repeating the exact same motion back-to-back
+        if motion == prev_motion:
+            if motion == "hpan":
+                motion = "hpan_reverse"
+            elif motion == "hpan_reverse":
+                motion = "hpan"
+            elif motion == "vpan":
+                motion = "vpan_reverse"
+            elif motion == "push_in":
+                motion = "pull_back"
+            elif motion == "pull_back":
+                motion = "push_in"
+
         motion_counts[motion] = motion_counts.get(motion, 0) + 1
-        if motion_counts[motion] >= 4 and strip_ratio > 0.85:
-            # Try alternatives
-            alternatives = ["push_in", "pull_back", "hpan_reverse", "hpan"]
-            for alt in alternatives:
-                if motion_counts.get(alt, 0) < 2:
-                    if alt in ("push_in", "pull_back") and strip_ratio > 1.8:
-                        continue  # Can't push_in on very wide strips
-                    motion_counts[motion] -= 1
-                    motion = alt
-                    motion_counts[motion] = motion_counts.get(motion, 0) + 1
-                    print(f"   🔄 Beat {i+1}: switched to {motion} for variety")
-                    break
+        prev_motion = motion
 
         roi = (x1, y1, x2, y2)
         print(f"   📐 Beat {i+1}: [{x1},{y1},{x2},{y2}] ({strip_w}×{strip_h}, ratio={strip_ratio:.2f}) → {motion}")
@@ -760,7 +685,7 @@ def build_universal_beats(
 def auto_analyze_comic(
     pages_dir: Path,
     story_context: str,
-    num_beats: int = 7,
+    num_beats: int = 10,
     model: str = None,
 ) -> dict:
     """

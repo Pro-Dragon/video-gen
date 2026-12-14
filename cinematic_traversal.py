@@ -56,138 +56,124 @@ def classify_panel(panel_path: str | Path) -> dict:
     }
 
 
+def _apply_peak_grade(vf: str, peak_style: bool) -> str:
+    """Append moody high-contrast vignette grading for MMV/peak edits."""
+    if not peak_style:
+        return vf
+    return f"{vf},eq=contrast=1.16:brightness=-0.03:saturation=1.14,vignette=PI/4.5"
+
+
+def _build_pan_filter(
+    scaled_w: int,
+    scaled_h: int,
+    pan_range: int,
+    frames: int,
+    axis: str,
+    reverse: bool,
+    duration: float,
+    zoom_extra: float = 0.0,
+    peak_style: bool = False,
+) -> str:
+    """Build a speed-calibrated horizontal or vertical crop-pan filter chain."""
+    if pan_range < 10:
+        return _build_pushin_filter(frames, zoom_extra, peak_style=peak_style)
+
+    max_4k_speed = (1800.0 if peak_style else 1520.0) if axis == "x" else (780.0 if peak_style else 640.0)
+    max_travel = int(max_4k_speed * max(duration, 0.5))
+    travel = min(pan_range, max_travel)
+    offset = (pan_range - travel) // 2
+
+    t_norm = f"(n/{frames})"
+    if peak_style:
+        # Snappy ease-out curve for MMV impact feel
+        t_norm = f"(1-pow(1-n/{frames},2))"
+    progress = f"(1-{t_norm})" if reverse else t_norm
+    expr = f"'trunc({offset}+{travel}*{progress})'"
+    x_expr = expr if axis == "x" else "0"
+    y_expr = expr if axis == "y" else "0"
+
+    vf = (
+        f"scale={scaled_w}:{scaled_h},"
+        f"crop=w={CANVAS_W}:h={CANVAS_H}:"
+        f"x={x_expr}:y={y_expr},"
+        f"scale={OUT_W}:{OUT_H},setsar=1"
+    )
+    return _apply_peak_grade(vf, peak_style)
+
+
 def build_traversal_filter(
     panel_info: dict,
     duration: float,
     motion_type: str | None = None,
     zoom_extra: float = 0.0,
+    peak_style: bool = False,
 ) -> str:
     """
     Build an FFmpeg filter chain that fills the 1080x1920 frame with artwork
-    and pans across the FULL panel content during the shot.
-
-    Returns the -vf filter string.
+    and glides across the panel at a smooth, calibrated Shorts pace.
     """
     pw = panel_info["width"]
     ph = panel_info["height"]
-    ratio = panel_info["ratio"]
     strategy = motion_type or panel_info["strategy"]
-    frames = int(duration * FPS)
+    frames = max(1, int(duration * FPS))
 
-    if strategy == "hpan":
-        # ── HORIZONTAL PAN ──────────────────────────────────────
-        # Scale panel so height fills the 4K canvas height (7680)
-        # Width will be wider than 4320 → crop window pans left to right
+    if strategy in ("hpan", "hpan_reverse"):
         scale_factor = CANVAS_H / ph
-        scaled_w = int(pw * scale_factor) // 2 * 2  # Force even
-        scaled_h = CANVAS_H
-
-        # The crop window is 4320×7680 (9:16 at 4K) sliding horizontally
-        pan_range = max(0, scaled_w - CANVAS_W)
-
-        if pan_range < 10:
-            # Panel barely wider than 9:16, use push-in instead
-            return _build_pushin_filter(frames, zoom_extra)
-
-        # Smooth horizontal pan: x goes from 0 to pan_range
-        # NOTE: In FFmpeg crop filter, frame counter is 'n' (not 'on' which is zoompan-only)
-        # trunc() ensures integer pixel coordinates for smooth motion
-        vf = (
-            f"scale={scaled_w}:{scaled_h},"
-            f"crop=w={CANVAS_W}:h={CANVAS_H}:"
-            f"x='trunc({pan_range}*(n/{frames}))':"
-            f"y=0,"
-            f"scale={OUT_W}:{OUT_H}"
-        )
-        return vf
-
-    elif strategy == "vpan":
-        # ── VERTICAL PAN ────────────────────────────────────────
-        # Scale panel so width fills 4320, height overflows → pan top to bottom
-        scale_factor = CANVAS_W / pw
-        scaled_w = CANVAS_W
-        scaled_h = int(ph * scale_factor) // 2 * 2  # Force even
-
-        pan_range = max(0, scaled_h - CANVAS_H)
-
-        if pan_range < 10:
-            return _build_pushin_filter(frames, zoom_extra)
-
-        vf = (
-            f"scale={scaled_w}:{scaled_h},"
-            f"crop=w={CANVAS_W}:h={CANVAS_H}:"
-            f"x=0:"
-            f"y='trunc({pan_range}*(n/{frames}))',"
-            f"scale={OUT_W}:{OUT_H}"
-        )
-        return vf
-
-    elif strategy == "hpan_reverse":
-        # Horizontal pan right to left
-        scale_factor = CANVAS_H / ph
-        scaled_w = int(pw * scale_factor) // 2 * 2  # Force even
+        scaled_w = int(pw * scale_factor) // 2 * 2
         scaled_h = CANVAS_H
         pan_range = max(0, scaled_w - CANVAS_W)
-        if pan_range < 10:
-            return _build_pushin_filter(frames, zoom_extra)
-        vf = (
-            f"scale={scaled_w}:{scaled_h},"
-            f"crop=w={CANVAS_W}:h={CANVAS_H}:"
-            f"x='trunc({pan_range}*(1-n/{frames}))':"
-            f"y=0,"
-            f"scale={OUT_W}:{OUT_H}"
+        return _build_pan_filter(
+            scaled_w, scaled_h, pan_range, frames,
+            axis="x", reverse=(strategy == "hpan_reverse"),
+            duration=duration, zoom_extra=zoom_extra, peak_style=peak_style,
         )
-        return vf
 
-    elif strategy == "vpan_reverse":
-        # Vertical pan bottom to top
+    elif strategy in ("vpan", "vpan_reverse"):
         scale_factor = CANVAS_W / pw
         scaled_w = CANVAS_W
-        scaled_h = int(ph * scale_factor) // 2 * 2  # Force even
+        scaled_h = int(ph * scale_factor) // 2 * 2
         pan_range = max(0, scaled_h - CANVAS_H)
-        if pan_range < 10:
-            return _build_pushin_filter(frames, zoom_extra)
-        vf = (
-            f"scale={scaled_w}:{scaled_h},"
-            f"crop=w={CANVAS_W}:h={CANVAS_H}:"
-            f"x=0:"
-            f"y='trunc({pan_range}*(1-n/{frames}))',"
-            f"scale={OUT_W}:{OUT_H}"
+        return _build_pan_filter(
+            scaled_w, scaled_h, pan_range, frames,
+            axis="y", reverse=(strategy == "vpan_reverse"),
+            duration=duration, zoom_extra=zoom_extra, peak_style=peak_style,
         )
-        return vf
-
-    elif strategy == "push_in":
-        return _build_pushin_filter(frames, zoom_extra)
 
     elif strategy == "pull_back":
-        return _build_pullback_filter(frames, zoom_extra)
+        return _build_pullback_filter(frames, zoom_extra, peak_style=peak_style)
 
     else:
-        return _build_pushin_filter(frames, zoom_extra)
+        return _build_pushin_filter(frames, zoom_extra, peak_style=peak_style)
 
 
-def _build_pushin_filter(frames: int, extra: float = 0.0) -> str:
-    """Standard 4K pre-scaled centered push-in via zoompan."""
+def _build_pushin_filter(frames: int, extra: float = 0.0, peak_style: bool = False) -> str:
+    """Aspect-preserving 4K cover-scaled brisk push-in via zoompan."""
     z_start = 1.0 + extra
-    z_end = z_start + 0.16
-    return (
-        f"scale={CANVAS_W}:{CANVAS_H},"
-        f"zoompan=z='{z_start}+{z_end - z_start:.3f}*(on/{frames})':"
+    z_end = z_start + (0.28 if peak_style else 0.22)
+    curve = f"(1-pow(1-on/{frames},2))" if peak_style else f"(on/{frames})"
+    vf = (
+        f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=increase,"
+        f"crop={CANVAS_W}:{CANVAS_H},setsar=1,"
+        f"zoompan=z='{z_start}+{z_end - z_start:.3f}*{curve}':"
         f"x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':"
         f"d={frames}:s={OUT_W}x{OUT_H}:fps={FPS}"
     )
+    return _apply_peak_grade(vf, peak_style)
 
 
-def _build_pullback_filter(frames: int, extra: float = 0.0) -> str:
-    """4K pre-scaled centered pull-back via zoompan."""
-    z_start = 1.18 + extra
-    z_end = 1.05
-    return (
-        f"scale={CANVAS_W}:{CANVAS_H},"
-        f"zoompan=z='{z_start}-{z_start - z_end:.3f}*(on/{frames})':"
+def _build_pullback_filter(frames: int, extra: float = 0.0, peak_style: bool = False) -> str:
+    """Aspect-preserving 4K cover-scaled brisk pull-back via zoompan."""
+    z_start = (1.28 if peak_style else 1.22) + extra
+    z_end = 1.02
+    curve = f"(1-pow(1-on/{frames},2))" if peak_style else f"(on/{frames})"
+    vf = (
+        f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=increase,"
+        f"crop={CANVAS_W}:{CANVAS_H},setsar=1,"
+        f"zoompan=z='{z_start}-{z_start - z_end:.3f}*{curve}':"
         f"x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':"
         f"d={frames}:s={OUT_W}x{OUT_H}:fps={FPS}"
     )
+    return _apply_peak_grade(vf, peak_style)
 
 
 def generate_traversal_clip(
@@ -197,13 +183,14 @@ def generate_traversal_clip(
     ffmpeg_exe: str,
     motion_type: str | None = None,
     zoom_extra: float = 0.0,
+    peak_style: bool = False,
 ) -> Path:
     """
     Generate a single camera motion clip from a panel image.
     The camera fills the frame with artwork and traverses the full content.
     """
     panel_info = classify_panel(panel_path)
-    vf = build_traversal_filter(panel_info, duration, motion_type, zoom_extra)
+    vf = build_traversal_filter(panel_info, duration, motion_type, zoom_extra, peak_style=peak_style)
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -306,6 +293,7 @@ def extract_and_render_traversal_shots(
     beats: list[dict],
     output_dir: str | Path,
     ffmpeg_exe: str,
+    peak_style: bool = False,
 ) -> list[Path]:
     """
     Extract ROI panels and render camera traversal clips for each beat.
@@ -339,6 +327,7 @@ def extract_and_render_traversal_shots(
             output_path=clip_path,
             ffmpeg_exe=ffmpeg_exe,
             motion_type=beat.get("motion"),
+            peak_style=peak_style,
         )
 
         name = beat.get("name", f"Shot {i+1}")

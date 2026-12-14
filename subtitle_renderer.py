@@ -14,6 +14,7 @@ from config import (
     SUBTITLE_SHADOW_DEPTH,
     SUBTITLE_MARGIN_V,
     SUBTITLE_WORDS_PER_GROUP,
+    SUBTITLE_UPPERCASE,
     TEMP_DIR,
 )
 
@@ -28,10 +29,15 @@ def _to_ass_time(ts: str) -> str:
     return f"{h}:{m}:{s}"
 
 
-def create_ass_subtitles(srt_path: Path, output_path: Path = None) -> Path:
+def create_ass_subtitles(
+    srt_path: Path,
+    output_path: Path = None,
+    title_hook: str | None = None,
+) -> Path:
     """
     Parse an SRT file and generate a styled .ass subtitle file.
     Groups words into punchy short phrases with high-contrast outlines.
+    Optionally renders a glowing opening title hook in the first 2.6 seconds.
     """
     if output_path is None:
         output_path = TEMP_DIR / "subtitles.ass"
@@ -47,15 +53,18 @@ def create_ass_subtitles(srt_path: Path, output_path: Path = None) -> Path:
         if clean:
             entries.append({"start": start_str, "end": end_str, "text": clean})
 
-    # Group words into short phrases (e.g., 3 words per line)
+    # Group words into short phrases (e.g., 2-3 words per line)
     groups = []
     for i in range(0, len(entries), SUBTITLE_WORDS_PER_GROUP):
         chunk = entries[i : i + SUBTITLE_WORDS_PER_GROUP]
         if chunk:
+            phrase = " ".join(c["text"] for c in chunk)
+            if SUBTITLE_UPPERCASE:
+                phrase = phrase.upper()
             groups.append({
                 "start": _to_ass_time(chunk[0]["start"]),
                 "end": _to_ass_time(chunk[-1]["end"]),
-                "text": " ".join(c["text"] for c in chunk).upper(),
+                "text": phrase,
             })
 
     # Build ASS file content
@@ -68,10 +77,15 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,{SUBTITLE_FONT_NAME},{SUBTITLE_FONT_SIZE},{SUBTITLE_PRIMARY_COLOR},&H000000FF,{SUBTITLE_OUTLINE_COLOR},&H80000000,-1,0,0,0,100,100,2,0,1,{SUBTITLE_OUTLINE_WIDTH},{SUBTITLE_SHADOW_DEPTH},2,40,40,{SUBTITLE_MARGIN_V},1
+Style: TitleHook,Impact,82,&H0000D7FF,&H000000FF,&H00000000,&HC0000000,-1,0,0,0,100,100,3,0,1,6,3,8,40,40,180,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    if title_hook:
+        safe_title = title_hook.upper().replace("\n", r"\N")
+        ass_template += f"Dialogue: 1,0:00:00.00,0:00:02.60,TitleHook,,0,0,0,,{{\\fad(120,250)}}{safe_title}\n"
+
     for g in groups:
         ass_template += f"Dialogue: 0,{g['start']},{g['end']},Default,,0,0,0,,{g['text']}\n"
 
